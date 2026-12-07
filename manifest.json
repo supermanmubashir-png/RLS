@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Real Life Simulator",
+  "short_name": "RLS",
+  "description": "Your surroundings are the world. Reality is the experience.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {"src": "icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
