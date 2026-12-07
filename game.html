@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<title>RLS — Real Life Simulator</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}body{position:fixed;inset:0}
+#preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#message{position:absolute;inset:0;display:grid;place-items:center;padding:28px;background:#000;color:#fffd;text-align:center;font:13px/1.7 Arial,sans-serif;letter-spacing:.04em}
+#message[hidden]{display:none}
+</style></head><body>
+<video id="preview" autoplay muted playsinline></video><div id="message">Opening your camera…</div>
+<script>
+const video=document.getElementById('preview'),message=document.getElementById('message');
+async function fullscreen(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}}
+function narrate(){if(!('speechSynthesis'in window))return;const speak=()=>{const line=new SpeechSynthesisUtterance('Welcome to Real Life Simulator. Enjoy full customization and real graphics.');line.rate=.94;line.pitch=.95;line.volume=1;speechSynthesis.cancel();speechSynthesis.speak(line)};if(speechSynthesis.getVoices().length)speak();else speechSynthesis.addEventListener('voiceschanged',speak,{once:true})}
+async function camera(){
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){message.textContent='Camera preview needs a supported browser and a secure HTTPS connection.';return}
+try{let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}catch(e){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}
+video.srcObject=stream;await video.play();message.hidden=true;narrate()
+}catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'))message.textContent='Camera permission was not granted. Allow camera access in your browser to enter RLS.';else if(e&&e.name==='NotFoundError')message.textContent='No available camera was found on this device.';else message.textContent='The live camera could not be opened. Check camera permission and try again.'}
+}
+fullscreen().finally(camera);
+addEventListener('pagehide',()=>{if(video.srcObject)video.srcObject.getTracks().forEach(track=>track.stop());if('speechSynthesis'in window)speechSynthesis.cancel()});
+</script></body></html>
