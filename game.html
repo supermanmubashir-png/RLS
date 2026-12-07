@@ -137,7 +137,7 @@ button,select{font:inherit}
 <section id="cameraScreen" class="screen" hidden>
  <video id="preview" autoplay muted playsinline></video>
  <div id="cameraFallback" hidden>
-  <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2400&q=90" alt="Cinematic city skyline">
+  <img id="cameraFallbackImage" src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2400&q=90" alt="Cinematic city skyline">
   <div class="fallbackShade"></div>
   <div class="fallbackContent">
    <div class="fallbackKicker">REAL LIFE SIMULATOR</div>
@@ -242,6 +242,10 @@ button,select{font:inherit}
  const $=id=>document.getElementById(id);
  const startScreen=$("startScreen"),mainMenu=$("mainMenu"),loadingScreen=$("loadingScreen"),cameraScreen=$("cameraScreen");
  const settingsPanel=$("settingsPanel"),aboutPanel=$("aboutPanel"),startButton=$("startButton");
+ $("cameraFallbackImage").addEventListener("error",()=>{
+  const localArtwork='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101b32"/><stop offset=".55" stop-color="#9a6548"/><stop offset="1" stop-color="#e0a66c"/></linearGradient><linearGradient id="glow" x2="0" y2="1"><stop stop-color="#f6cf91" stop-opacity=".8"/><stop offset="1" stop-color="#f6cf91" stop-opacity="0"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sky)"/><circle cx="1180" cy="280" r="150" fill="url(#glow)"/><circle cx="1180" cy="280" r="72" fill="#f2cb91" opacity=".8"/><path d="M0 625L90 625 90 420 180 420 180 575 255 575 255 350 335 350 335 610 410 610 410 465 500 465 500 625 585 625 585 315 675 315 675 600 760 600 760 420 845 420 845 625 930 625 930 370 1030 370 1030 610 1110 610 1110 450 1200 450 1200 625 1280 625 1280 330 1380 330 1380 610 1460 610 1460 475 1540 475 1540 625 1600 625 1600 900 0 900Z" fill="#18202a"/><path d="M0 700L120 700 120 560 240 560 240 700 350 700 350 525 470 525 470 700 600 700 600 585 720 585 720 700 850 700 850 535 970 535 970 700 1110 700 1110 570 1230 570 1230 700 1350 700 1350 540 1470 540 1470 700 1600 700 1600 900 0 900Z" fill="#0b111a"/><path d="M0 760H1600" stroke="#e4b77b" stroke-opacity=".35" stroke-width="3"/><g fill="#f5c98f" opacity=".45"><rect x="140" y="455" width="12" height="25"/><rect x="275" y="390" width="12" height="25"/><rect x="620" y="355" width="12" height="25"/><rect x="965" y="410" width="12" height="25"/><rect x="1305" y="370" width="12" height="25"/><rect x="1490" y="515" width="12" height="25"/></g></svg>';
+  $("cameraFallbackImage").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(localArtwork);
+ },{once:true});
  let permissionGranted=false,permissionStream=null,activeStream=null,loadingStarted=false;
  let audioContext=null,masterBus=null,effectsBus=null,ambienceBus=null;
  let audioMuted=false,masterVolume=75,effectsVolume=65,ambienceVolume=18,voiceVolume=85;
