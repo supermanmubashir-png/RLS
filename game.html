@@ -1,25 +1,86 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#000"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<title>RLS — Real Life Simulator</title>
+<meta name="theme-color" content="#090909"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<title>REAL LIFE SIMULATOR</title>
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}body{position:fixed;inset:0}
-#preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#message{position:absolute;inset:0;display:grid;place-items:center;padding:28px;background:#000;color:#fffd;text-align:center;font:13px/1.7 Arial,sans-serif;letter-spacing:.04em}
-#message[hidden]{display:none}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#08090d;color:#fff;font-family:Arial,Helvetica,sans-serif}body{overflow:hidden}
+#menu{position:fixed;inset:0;overflow:auto;background:linear-gradient(90deg,rgba(0,0,0,.84),rgba(0,0,0,.42) 55%,rgba(0,0,0,.12)),linear-gradient(0deg,#050609 0%,transparent 65%),url('https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=2200&q=90') center/cover;animation:menuPan 32s ease-in-out infinite alternate}
+@keyframes menuPan{from{background-position:center center}to{background-position:54% 48%}}
+.shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 70%),linear-gradient(0deg,rgba(0,0,0,.65),transparent 45%)}
+.header{position:relative;z-index:1;padding:clamp(24px,5vh,56px) 7vw 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:12px;font-weight:800;letter-spacing:.34em}.logo b{color:#e5bf75}.version{font-size:9px;letter-spacing:.22em;color:#ffffff9c}
+.menuContent{position:relative;z-index:1;margin:clamp(80px,15vh,150px) 0 50px 8vw;width:min(440px,84vw)}
+.kicker{font-size:10px;letter-spacing:.45em;color:#e6c27f;text-transform:uppercase;margin-bottom:17px}
+h1{font-size:clamp(48px,8vw,90px);line-height:.83;letter-spacing:-.075em;margin:0 0 18px;text-shadow:0 8px 35px #000}
+h1 span{display:block;font-size:.48em;font-weight:300;letter-spacing:.08em;color:#e4c17e;margin-top:15px}
+.tagline{font-size:11px;letter-spacing:.19em;color:#ffffffa8;margin-bottom:34px}
+.actions{display:grid;gap:11px;width:min(290px,100%)}
+.menuBtn{width:100%;min-height:53px;text-align:left;padding:0 21px;border:1px solid #ffffff55;background:linear-gradient(100deg,#171717dc,#09090999);color:white;font-size:11px;font-weight:bold;letter-spacing:.25em;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:space-between}
+.menuBtn.primary{background:linear-gradient(100deg,#d6a64f,#8f5b20);border-color:#f4d28e;color:#140d05}
+.menuBtn:hover{transform:translateX(5px);border-color:#f0c979;filter:brightness(1.15)}
+.menuBtn small{font-size:9px;opacity:.65;letter-spacing:.1em}
+.bottomline{position:fixed;z-index:1;left:7vw;right:7vw;bottom:max(22px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;font-size:8px;letter-spacing:.23em;color:#ffffff80}
+.panel{position:fixed;z-index:5;inset:0;background:#07080af2;backdrop-filter:blur(18px);display:none;overflow:auto;padding:24px max(6vw,20px) 40px}
+.panel.open{display:block}.panelHead{display:flex;align-items:center;justify-content:space-between;max-width:1000px;margin:0 auto 24px;border-bottom:1px solid #ffffff24;padding:8px 0 18px}
+.panelHead h2{margin:0;font-size:clamp(24px,4vw,38px);letter-spacing:.08em}.back{background:#17191e;border:1px solid #ffffff40;color:#fff;padding:12px 17px;letter-spacing:.15em;font-size:10px;cursor:pointer}
+.panelBody{max-width:1000px;margin:auto}.sectionTitle{font-size:10px;color:#dfb96e;letter-spacing:.3em;text-transform:uppercase;margin:25px 0 12px}
+.settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.setting{background:#14161b;border:1px solid #ffffff1d;padding:14px;min-width:0}.setting label{display:block;font-size:10px;color:#ffffffa6;letter-spacing:.13em;margin-bottom:10px;text-transform:uppercase}
+select,.keyButton{width:100%;background:#090b10;color:#fff;border:1px solid #ffffff36;padding:12px 10px;font:inherit;font-size:12px;outline:none}
+select:focus,.keyButton:focus{border-color:#d8ae65}.settingNote{font-size:9px;color:#ffffff65;margin-top:8px;letter-spacing:.08em}
+.controlsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.control{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;background:#14161b;border:1px solid #ffffff1b}
+.control span{font-size:11px;color:#ffffffd4}.keyButton{width:94px;flex:none;padding:9px 5px;text-align:center;cursor:pointer;color:#e8c47f;letter-spacing:.12em}
+.aboutCard{padding:25px;background:linear-gradient(135deg,#191a1e,#0c0d10);border:1px solid #ffffff20;line-height:1.8;color:#ffffffb8;font-size:13px}
+.aboutLogo{font-size:34px;letter-spacing:.1em;color:#e5c17c;font-weight:900}
+#cameraScreen{position:fixed;inset:0;background:#000;display:none;z-index:10}
+#preview{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+#cameraMessage{position:absolute;inset:0;display:grid;place-items:center;padding:28px;color:#fff;text-align:center;font:13px/1.7 Arial;background:#000}
+#cameraMessage[hidden]{display:none}
+@media(max-width:650px){.menuContent{margin-top:clamp(85px,15vh,140px)}.settingsGrid,.controlsList{grid-template-columns:1fr}.version{font-size:7px}.bottomline{font-size:7px}}
 </style></head><body>
-<video id="preview" autoplay muted playsinline></video><div id="message">Opening your camera…</div>
+<div id="menu">
+<div class="shade"></div>
+<header class="header"><div class="logo">RLS <b>STUDIOS</b></div><div class="version">REAL LIFE SIMULATOR · V1.0</div></header>
+<main class="menuContent"><div class="kicker">The definitive open-world experience</div><h1>REAL LIFE<span>SIMULATOR</span></h1><div class="tagline">YOUR WORLD. YOUR RULES. YOUR STORY.</div>
+<div class="actions">
+<button class="menuBtn primary" id="play">▶ &nbsp; PLAY <small>ENTER WORLD</small></button>
+<button class="menuBtn" id="settings">⚙ &nbsp; SETTINGS <small>GRAPHICS & CONTROLS</small></button>
+<button class="menuBtn" id="about">ⓘ &nbsp; ABOUT <small>GAME INFORMATION</small></button>
+</div></main>
+<div class="bottomline"><span>RLS STUDIOS</span><span>OPEN WORLD · SINGLE PLAYER</span><span>BUILD 1.0.0</span></div>
+</div>
+<section class="panel" id="settingsPanel"><div class="panelHead"><h2>SETTINGS</h2><button class="back" data-close>← BACK</button></div><div class="panelBody">
+<div class="sectionTitle">Display & Ultra Graphics</div><div class="settingsGrid">
+<div class="setting"><label>Screen Resolution</label><select><option>1920 × 1080 · 1080p</option><option>2560 × 1440 · 1440p</option><option>3840 × 2160 · 4K Ultra HD</option><option>7680 × 4320 · 8K</option><option>11520 × 6480 · 12K</option><option>15360 × 8640 · 16K Extreme</option></select></div>
+<div class="setting"><label>Graphics Preset</label><select><option>Ultra Realistic</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option><option>Extreme Cinematic</option><option>Insane</option></select></div>
+<div class="setting"><label>Texture Quality</label><select><option>8K Ultra Textures</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select></div>
+<div class="setting"><label>Shadow Quality</label><select><option>Ray Traced Ultra</option><option>Off</option><option>Low</option><option>High</option><option>Ultra</option></select></div>
+<div class="setting"><label>Reflection Quality</label><select><option>Path Traced</option><option>Low</option><option>High</option><option>Ultra</option></select></div>
+<div class="setting"><label>Anti-Aliasing</label><select><option>DLAA Ultra</option><option>Off</option><option>FXAA</option><option>TAA</option><option>MSAA 8x</option></select></div>
+<div class="setting"><label>Frame Rate Limit</label><select><option>Unlimited</option><option>30 FPS</option><option>60 FPS</option><option>120 FPS</option><option>144 FPS</option><option>240 FPS</option></select></div>
+<div class="setting"><label>Ambient Occlusion</label><select><option>Ultra HBAO+</option><option>Off</option><option>High</option><option>Ultra</option></select></div>
+<div class="setting"><label>View Distance</label><select><option>Maximum</option><option>Near</option><option>Medium</option><option>Far</option><option>Infinite</option></select></div>
+<div class="setting"><label>Ray Tracing</label><select><option>Enabled · Ultra</option><option>Off</option><option>Low</option><option>High</option></select></div>
+</div>
+<div class="sectionTitle">Controls & Key Bindings · 30 Actions</div><div class="controlsList" id="controlsList"></div>
+<div class="settingNote">Select any key to cycle through alternate bindings.</div>
+</div></section>
+<section class="panel" id="aboutPanel"><div class="panelHead"><h2>ABOUT RLS</h2><button class="back" data-close>← BACK</button></div><div class="panelBody"><div class="aboutCard"><div class="aboutLogo">RLS</div><h2>REAL LIFE SIMULATOR</h2><p>The definitive open-world experience. Explore, experience and discover a world built around you.</p><p><b>Version:</b> 1.0.0<br><b>Edition:</b> Definitive Edition<br><b>Studio:</b> RLS Studios</p><p>© 2026 RLS Studios. All rights reserved.</p></div></div></section>
+<div id="cameraScreen"><video id="preview" autoplay muted playsinline></video><div id="cameraMessage">Preparing your experience…</div></div>
 <script>
-const video=document.getElementById('preview'),message=document.getElementById('message');
-async function fullscreen(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}}
-function narrate(){if(!('speechSynthesis'in window))return;const speak=()=>{const line=new SpeechSynthesisUtterance('Welcome to Real Life Simulator. Enjoy full customization and real graphics.');line.rate=.94;line.pitch=.95;line.volume=1;speechSynthesis.cancel();speechSynthesis.speak(line)};if(speechSynthesis.getVoices().length)speak();else speechSynthesis.addEventListener('voiceschanged',speak,{once:true})}
-async function camera(){
-if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){message.textContent='Camera preview needs a supported browser and a secure HTTPS connection.';return}
-try{let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}catch(e){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}
-video.srcObject=stream;await video.play();message.hidden=true;narrate()
-}catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'))message.textContent='Camera permission was not granted. Allow camera access in your browser to enter RLS.';else if(e&&e.name==='NotFoundError')message.textContent='No available camera was found on this device.';else message.textContent='The live camera could not be opened. Check camera permission and try again.'}
-}
-fullscreen().finally(camera);
-addEventListener('pagehide',()=>{if(video.srcObject)video.srcObject.getTracks().forEach(track=>track.stop());if('speechSynthesis'in window)speechSynthesis.cancel()});
+const menu=document.getElementById('menu'),settingsPanel=document.getElementById('settingsPanel'),aboutPanel=document.getElementById('aboutPanel'),cameraScreen=document.getElementById('cameraScreen');
+document.getElementById('settings').onclick=()=>settingsPanel.classList.add('open');
+document.getElementById('about').onclick=()=>aboutPanel.classList.add('open');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.panel').classList.remove('open'));
+const bindings=[['Move Forward','W'],['Move Backward','S'],['Move Left','A'],['Move Right','D'],['Sprint','Left Shift'],['Walk','Left Alt'],['Jump','Space'],['Crouch','C'],['Interact','E'],['Enter Vehicle','F'],['Exit Vehicle','G'],['Accelerate','W'],['Brake / Reverse','S'],['Steer Left','A'],['Steer Right','D'],['Handbrake','Space'],['Horn','H'],['Headlights','L'],['Change Camera','V'],['Look Up','Arrow Up'],['Look Down','Arrow Down'],['Look Left','Arrow Left'],['Look Right','Arrow Right'],['Open Map','M'],['Phone','P'],['Inventory','I'],['Pause Menu','Esc'],['Quick Save','F5'],['Radio Next','N'],['Radio Previous','B']];
+const keys=['Q','E','R','T','Y','U','I','O','P','F','G','H','J','K','L','Z','X','C','V','B','N','M','Tab','Caps Lock','Left Ctrl','Right Ctrl','F1','F2','F3','F4','F6','F7','F8','F9','F10','1','2','3','4','5','6','7','8','9','0'];
+const list=document.getElementById('controlsList');
+bindings.forEach(([name,key],i)=>{const row=document.createElement('div');row.className='control';const label=document.createElement('span');label.textContent=name;const btn=document.createElement('button');btn.className='keyButton';btn.textContent=key;btn.type='button';let pos=i;btn.onclick=()=>{pos=(pos+1)%keys.length;btn.textContent=keys[pos]};row.append(label,btn);list.append(row)});
+async function enterGame(){menu.style.display='none';settingsPanel.classList.remove('open');aboutPanel.classList.remove('open');cameraScreen.style.display='block';const video=document.getElementById('preview'),msg=document.getElementById('cameraMessage');try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='Camera preview requires a supported browser and a secure HTTPS connection.';return}
+try{let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}catch(e){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}video.srcObject=stream;await video.play();msg.hidden=true;const say=()=>{if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance('Welcome to Real Life Simulator. Enjoy full customization and real graphics.');u.rate=.94;u.pitch=.95;speechSynthesis.cancel();speechSynthesis.speak(u)};if('speechSynthesis'in window){if(speechSynthesis.getVoices().length)say();else speechSynthesis.addEventListener('voiceschanged',say,{once:true})}}catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'))msg.textContent='Camera permission was not granted. Allow camera access in your browser to enter RLS.';else if(e&&e.name==='NotFoundError')msg.textContent='No available camera was found on this device.';else msg.textContent='The live camera could not be opened. Check camera permission and try again.'}}
+document.getElementById('play').onclick=enterGame;
+addEventListener('pagehide',()=>{const v=document.getElementById('preview');if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());if('speechSynthesis'in window)speechSynthesis.cancel()});
 </script></body></html>
