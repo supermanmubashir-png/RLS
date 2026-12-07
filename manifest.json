@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Real Life Simulator",
   "short_name": "RLS",
-  "description": "Your surroundings are the world. Reality is the experience.",
+  "description": "The definitive open-world experience.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
