@@ -75,8 +75,21 @@ button,select{font:inherit}
 .loadingFoot{display:flex;justify-content:space-between;margin-top:13px;color:#ffffff70;font-size:8px;letter-spacing:.2em;text-transform:uppercase}
 #cameraScreen{background:#000;display:block;overflow:hidden}
 #preview{display:block;width:100%;height:100%;object-fit:cover;background:#000}
-#cameraError{position:absolute;inset:0;display:grid;place-items:center;padding:28px;background:#000;color:#fff;text-align:center;font-size:13px;line-height:1.7}
-#cameraError button{margin-top:18px;padding:12px 18px;border:1px solid #ffffff70;background:#17191e;color:#fff;font-size:9px;letter-spacing:.2em;cursor:pointer}
+#cameraFallback{position:absolute;z-index:3;inset:0;overflow:hidden;background:#08090d}
+#cameraFallback img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fallbackShade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.2)),linear-gradient(0deg,rgba(0,0,0,.65),transparent 70%)}
+.fallbackContent{position:absolute;left:8vw;right:8vw;bottom:max(12vh,55px);max-width:560px}
+.fallbackKicker{font-size:9px;letter-spacing:.38em;color:var(--gold);text-transform:uppercase}
+.fallbackContent h2{margin:12px 0;font-size:clamp(30px,6vw,58px);letter-spacing:-.04em}
+.fallbackContent p{max-width:470px;color:#ffffffd0;font-size:12px;line-height:1.8}
+.fallbackContent .stillNote{font-size:9px;letter-spacing:.14em;color:#ffffffa0;text-transform:uppercase}
+#cameraRetry{margin-top:18px;padding:13px 20px;border:1px solid #f0d092;background:linear-gradient(110deg,#dfb977,#9f7137);color:#1b1207;font-size:9px;font-weight:800;letter-spacing:.2em;cursor:pointer}
+.rangeSetting label{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.rangeValue{color:var(--gold);font-variant-numeric:tabular-nums}
+.rangeSetting input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
+.soundActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.soundToggle{padding:12px 16px;border:1px solid #ffffff45;background:#17191f;color:#fff;font-size:9px;letter-spacing:.2em;cursor:pointer}
+@media(max-width:650px){.fallbackContent{left:7vw;right:7vw;bottom:max(9vh,38px)}.fallbackContent p{font-size:11px}}
 @media(max-width:650px){
  .topbar{font-size:8px}.edition{font-size:7px;letter-spacing:.12em}.hero{margin-top:clamp(100px,17vh,150px);margin-left:7vw}.hero h1{font-size:clamp(52px,13vw,78px)}.subtitle{font-size:8px}.screenFooter{font-size:7px;letter-spacing:.12em}.settingsGrid,.controlsList{grid-template-columns:1fr}.menuButton{min-height:50px}.loadingContent{margin-top:12vh}.loadingFoot{font-size:7px;letter-spacing:.1em}
 }
@@ -123,7 +136,17 @@ button,select{font:inherit}
 
 <section id="cameraScreen" class="screen" hidden>
  <video id="preview" autoplay muted playsinline></video>
- <div id="cameraError" hidden><div><div id="cameraErrorText">The camera preview could not be opened.</div><button id="cameraRetry" type="button">TRY AGAIN</button></div></div>
+ <div id="cameraFallback" hidden>
+  <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2400&q=90" alt="Cinematic city skyline">
+  <div class="fallbackShade"></div>
+  <div class="fallbackContent">
+   <div class="fallbackKicker">REAL LIFE SIMULATOR</div>
+   <h2>CAMERA UNAVAILABLE</h2>
+   <p id="cameraErrorText">The live camera preview could not be started.</p>
+   <div class="stillNote">This is a still image, not a live camera feed.</div>
+   <button id="cameraRetry" type="button">TRY AGAIN</button>
+  </div>
+ </div>
 </section>
 
 <section class="overlay" id="settingsPanel" aria-label="Settings">
@@ -146,8 +169,61 @@ button,select{font:inherit}
   </div>
   <div class="sectionTitle">Controls & Key Bindings · 30 Actions</div>
   <div class="controlsList" id="controlsList"></div>
-  <div class="note">Select a key to cycle through alternate bindings.</div>
-  <div class="note">Display options and key bindings are visual menu settings in this experience.</div>
+  <div class="note">Select a key to cycle through alternate bindings. Key bindings are visual-only in this experience.</div>
+
+  <div class="sectionTitle">Display & Visual Effects</div>
+  <div class="settingsGrid">
+   <div class="setting"><label>HDR Mode</label><select><option>HDR 1000 · Cinematic</option><option>Off</option><option>HDR 400</option><option>HDR 600</option><option>HDR 2000</option></select></div>
+   <div class="setting"><label>Refresh Rate</label><select><option>240 Hz</option><option>60 Hz</option><option>90 Hz</option><option>120 Hz</option><option>144 Hz</option><option>165 Hz</option><option>360 Hz</option></select></div>
+   <div class="setting"><label>Field of View</label><select><option>100° · Wide</option><option>70°</option><option>80°</option><option>90°</option><option>110°</option><option>120°</option></select></div>
+   <div class="setting"><label>Aspect Ratio</label><select><option>Auto</option><option>16:9</option><option>21:9 Ultrawide</option><option>32:9 Superwide</option><option>4:3 Classic</option></select></div>
+   <div class="setting"><label>Brightness</label><select><option>75% · Balanced</option><option>50%</option><option>60%</option><option>80%</option><option>90%</option><option>100%</option></select></div>
+   <div class="setting"><label>Contrast</label><select><option>Enhanced</option><option>Low</option><option>Medium</option><option>High</option><option>Maximum</option></select></div>
+   <div class="setting"><label>Gamma</label><select><option>2.2 · Standard</option><option>1.8</option><option>2.0</option><option>2.4</option><option>2.6</option></select></div>
+   <div class="setting"><label>UI Scale</label><select><option>100%</option><option>75%</option><option>90%</option><option>110%</option><option>125%</option><option>150%</option></select></div>
+   <div class="setting"><label>Bloom</label><select><option>Ultra</option><option>Off</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+   <div class="setting"><label>Depth of Field</label><select><option>Cinematic</option><option>Off</option><option>Low</option><option>High</option></select></div>
+   <div class="setting"><label>Lens Flare</label><select><option>Enabled · Ultra</option><option>Off</option><option>Subtle</option><option>Strong</option></select></div>
+   <div class="setting"><label>Volumetric Fog</label><select><option>Maximum</option><option>Off</option><option>Low</option><option>High</option><option>Ultra</option></select></div>
+  </div>
+
+  <div class="sectionTitle">World Simulation</div>
+  <div class="settingsGrid">
+   <div class="setting"><label>Weather Quality</label><select><option>Ultra Dynamic</option><option>Low</option><option>Medium</option><option>High</option><option>Extreme</option></select></div>
+   <div class="setting"><label>Water Quality</label><select><option>Oceanic Ultra</option><option>Low</option><option>High</option><option>Photorealistic</option></select></div>
+   <div class="setting"><label>Vegetation Density</label><select><option>Maximum</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+   <div class="setting"><label>Crowd Density</label><select><option>Ultra Populated</option><option>Low</option><option>Normal</option><option>High</option></select></div>
+   <div class="setting"><label>Draw Distance</label><select><option>Infinite</option><option>Near</option><option>Medium</option><option>Far</option><option>Maximum</option></select></div>
+   <div class="setting"><label>Texture Streaming</label><select><option>Ultra Fast</option><option>Balanced</option><option>High Quality</option><option>Unlimited</option></select></div>
+   <div class="setting"><label>V-Sync</label><select><option>Enabled</option><option>Disabled</option><option>Adaptive</option></select></div>
+   <div class="setting"><label>Film Grain</label><select><option>Subtle Cinematic</option><option>Off</option><option>Low</option><option>Strong</option></select></div>
+  </div>
+
+  <div class="sectionTitle">Gameplay & Interface</div>
+  <div class="settingsGrid">
+   <div class="setting"><label>Difficulty</label><select><option>Realistic</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Nightmare</option></select></div>
+   <div class="setting"><label>Minimap Style</label><select><option>Satellite</option><option>Classic</option><option>Minimal</option><option>3D Map</option></select></div>
+   <div class="setting"><label>HUD Visibility</label><select><option>Dynamic</option><option>Always On</option><option>Minimal</option><option>Hidden</option></select></div>
+   <div class="setting"><label>Auto Save</label><select><option>Every 5 Minutes</option><option>Off</option><option>Every 10 Minutes</option><option>Every 30 Minutes</option></select></div>
+   <div class="setting"><label>Camera Sensitivity</label><select><option>75% · Smooth</option><option>25%</option><option>50%</option><option>100%</option><option>150%</option></select></div>
+   <div class="setting"><label>Subtitle Style</label><select><option>Cinematic</option><option>Classic</option><option>Compact</option><option>Large</option><option>Off</option></select></div>
+   <div class="setting"><label>Language</label><select><option>English</option><option>हिन्दी</option><option>தமிழ்</option><option>తెలుగు</option><option>മലയാളം</option></select></div>
+   <div class="setting"><label>Interaction Mode</label><select><option>Contextual</option><option>Manual</option><option>Quick</option></select></div>
+  </div>
+
+  <div class="sectionTitle">Audio & Sound Effects</div>
+  <div class="settingsGrid">
+   <div class="setting rangeSetting"><label for="masterVolume">Master Volume <span class="rangeValue" id="masterValue">75%</span></label><input id="masterVolume" type="range" min="0" max="100" value="75"></div>
+   <div class="setting rangeSetting"><label for="effectVolume">UI Sound Effects <span class="rangeValue" id="effectValue">65%</span></label><input id="effectVolume" type="range" min="0" max="100" value="65"></div>
+   <div class="setting rangeSetting"><label for="ambienceVolume">Menu Ambience <span class="rangeValue" id="ambienceValue">18%</span></label><input id="ambienceVolume" type="range" min="0" max="100" value="18"></div>
+   <div class="setting rangeSetting"><label for="voiceVolume">Narrator Volume <span class="rangeValue" id="voiceValue">85%</span></label><input id="voiceVolume" type="range" min="0" max="100" value="85"></div>
+   <div class="setting"><label>Audio Quality</label><select><option>Studio · 192 kHz</option><option>Standard</option><option>High Definition</option><option>Lossless</option></select></div>
+   <div class="setting"><label>Surround Sound</label><select><option>Virtual 7.1</option><option>Stereo</option><option>Virtual 5.1</option><option>Spatial Audio</option></select></div>
+   <div class="setting"><label>Dynamic Range</label><select><option>Wide Cinematic</option><option>Night Mode</option><option>Balanced</option><option>Full Theatre</option></select></div>
+   <div class="setting"><label>Menu Sound Profile</label><select><option>Cinematic</option><option>Minimal</option><option>Classic Arcade</option><option>Quiet</option></select></div>
+  </div>
+  <div class="soundActions"><button class="soundToggle" id="muteSounds" type="button" aria-pressed="false">MUTE ALL SOUNDS</button><button class="soundToggle" id="testSound" type="button">TEST SOUND</button></div>
+  <div class="note">The expanded graphics, world and gameplay options are visual-only. Audio sliders, mute and interface sound effects work.</div>
  </div>
 </section>
 
@@ -167,6 +243,60 @@ button,select{font:inherit}
  const startScreen=$("startScreen"),mainMenu=$("mainMenu"),loadingScreen=$("loadingScreen"),cameraScreen=$("cameraScreen");
  const settingsPanel=$("settingsPanel"),aboutPanel=$("aboutPanel"),startButton=$("startButton");
  let permissionGranted=false,permissionStream=null,activeStream=null,loadingStarted=false;
+ let audioContext=null,masterBus=null,effectsBus=null,ambienceBus=null;
+ let audioMuted=false,masterVolume=75,effectsVolume=65,ambienceVolume=18,voiceVolume=85;
+ let ambienceNodes=[],ambienceRunning=false;
+
+ function ensureAudio(){
+  if(!audioContext){
+   const AudioCtor=window.AudioContext||window.webkitAudioContext;
+   if(!AudioCtor)return false;
+   try{
+    audioContext=new AudioCtor();
+    masterBus=audioContext.createGain();effectsBus=audioContext.createGain();ambienceBus=audioContext.createGain();
+    effectsBus.connect(masterBus);ambienceBus.connect(masterBus);masterBus.connect(audioContext.destination);
+    updateAudioLevels();
+   }catch(error){audioContext=null;return false}
+  }
+  if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+  return true;
+ }
+ function updateAudioLevels(){
+  if(!audioContext)return;
+  const now=audioContext.currentTime;
+  masterBus.gain.setTargetAtTime(audioMuted?0:masterVolume/100,now,.04);
+  effectsBus.gain.setTargetAtTime(effectsVolume/100,now,.04);
+  ambienceBus.gain.setTargetAtTime(ambienceVolume/100,now,.08);
+ }
+ function playUiSound(kind){
+  if(audioMuted||!ensureAudio()||effectsVolume<=0)return;
+  const presets={hover:[760,920,.045,.055],click:[520,330,.085,.12],select:[440,610,.11,.10],open:[380,720,.19,.15],confirm:[330,790,.24,.18]};
+  const preset=presets[kind]||presets.click,now=audioContext.currentTime;
+  const oscillator=audioContext.createOscillator(),envelope=audioContext.createGain();
+  oscillator.type="sine";oscillator.frequency.setValueAtTime(preset[0],now);
+  oscillator.frequency.exponentialRampToValueAtTime(Math.max(35,preset[1]),now+preset[2]);
+  envelope.gain.setValueAtTime(.0001,now);
+  envelope.gain.exponentialRampToValueAtTime(preset[3],now+.012);
+  envelope.gain.exponentialRampToValueAtTime(.0001,now+preset[2]+.025);
+  oscillator.connect(envelope);envelope.connect(effectsBus);
+  oscillator.start(now);oscillator.stop(now+preset[2]+.04);
+ }
+ function startMenuAmbience(){
+  if(ambienceRunning||!ensureAudio())return;
+  ambienceRunning=true;
+  [55,82.41,110].forEach((frequency,index)=>{
+   const oscillator=audioContext.createOscillator(),level=audioContext.createGain();
+   oscillator.type=index===2?"triangle":"sine";oscillator.frequency.value=frequency;
+   level.gain.value=[.16,.09,.035][index];
+   oscillator.connect(level);level.connect(ambienceBus);oscillator.start();
+   ambienceNodes.push({oscillator,level});
+  });
+ }
+ function stopMenuAmbience(){
+  if(!audioContext)return;
+  ambienceNodes.forEach(node=>{try{node.oscillator.stop()}catch(error){}});
+  ambienceNodes=[];ambienceRunning=false;
+ }
 
  const bindings=[
   ["Move Forward","W"],["Move Backward","S"],["Move Left","A"],["Move Right","D"],["Sprint","LEFT SHIFT"],
@@ -187,7 +317,7 @@ button,select{font:inherit}
   row.append(label,button);list.append(row);
  });
 
- function showMainMenu(){startScreen.hidden=true;mainMenu.hidden=false}
+ function showMainMenu(){startScreen.hidden=true;mainMenu.hidden=false;startMenuAmbience()}
  function hidePanels(){settingsPanel.classList.remove("open");aboutPanel.classList.remove("open")}
  $("settingsButton").addEventListener("click",()=>settingsPanel.classList.add("open"));
  $("aboutButton").addEventListener("click",()=>aboutPanel.classList.add("open"));
@@ -213,6 +343,8 @@ button,select{font:inherit}
  startButton.addEventListener("click",async()=>{
   if(startButton.disabled)return;
   startButton.disabled=true;
+  ensureAudio();
+  playUiSound("confirm");
   startButton.querySelector("span:first-child").textContent="INITIALIZING EXPERIENCE";
   $("startError").hidden=true;
   const fullscreenPromise=(document.documentElement.requestFullscreen&&!document.fullscreenElement)
@@ -247,8 +379,9 @@ button,select{font:inherit}
 
  async function showCameraPreview(){
   cameraScreen.hidden=false;
-  const video=$("preview"),errorBox=$("cameraError");
-  errorBox.hidden=true;
+  stopMenuAmbience();
+  const video=$("preview"),fallback=$("cameraFallback");
+  fallback.hidden=true;
   try{
    if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=="function"){
     throw new Error("Camera preview requires a supported browser and a secure HTTPS connection.");
@@ -261,30 +394,52 @@ button,select{font:inherit}
      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
     }else{throw error}
    }
-   activeStream=stream;video.srcObject=stream;await video.play();
+   activeStream=stream;
+   activeStream.getVideoTracks().forEach(track=>track.addEventListener("ended",()=>showCameraFallback(new Error("The camera stream ended.")),{once:true}));
+   video.srcObject=stream;await video.play();
+   if(video.readyState<2||video.videoWidth===0){
+    await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>reject(new Error("The camera did not provide a video frame.")),10000);
+     video.addEventListener("loadeddata",()=>{clearTimeout(timer);resolve()},{once:true});
+    });
+   }
    if("speechSynthesis"in window){
     const speak=()=>{
      const utterance=new SpeechSynthesisUtterance("Welcome to Real Life Simulator. Enjoy full customization and real graphics.");
-     utterance.rate=.94;utterance.pitch=.95;speechSynthesis.cancel();speechSynthesis.speak(utterance);
+     utterance.rate=.94;utterance.pitch=.95;utterance.volume=voiceVolume/100;speechSynthesis.cancel();if(voiceVolume>0&&!audioMuted)speechSynthesis.speak(utterance);
     };
     if(speechSynthesis.getVoices().length)speak();
     else speechSynthesis.addEventListener("voiceschanged",speak,{once:true});
    }
   }catch(error){
-   $("cameraErrorText").textContent=error&&error.name==="NotAllowedError"
-    ?"Camera permission is no longer available. Allow camera access to open the live preview."
-    :error&&error.message?error.message:"The live camera preview could not be opened.";
-   errorBox.hidden=false;
+   showCameraFallback(error);
   }
  }
 
+ function showCameraFallback(error){
+  const video=$("preview");
+  if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null}
+  video.pause();video.srcObject=null;
+  stopMenuAmbience();
+  const message=error&&error.name==="NotAllowedError"
+   ?"Camera access is unavailable or was denied. You can retry camera access below."
+   :error&&error.name==="NotFoundError"
+    ?"No working camera was found on this device. You can retry below."
+    :error&&error.message?error.message:"The live camera preview could not be started. You can retry below.";
+  $("cameraErrorText").textContent=message;
+  $("cameraFallback").hidden=false;
+ }
+
  $("cameraRetry").addEventListener("click",()=>{
+  playUiSound("confirm");
   if(activeStream)activeStream.getTracks().forEach(track=>track.stop());
   activeStream=null;$("preview").srcObject=null;showCameraPreview();
  });
 
  $("playButton").addEventListener("click",()=>{
   if(loadingStarted)return;
+  playUiSound("confirm");stopMenuAmbience();
+  if(!permissionGranted){showMainMenu();return}
   loadingStarted=true;hidePanels();mainMenu.hidden=true;loadingScreen.hidden=false;
   const start=performance.now(),duration=60000;
   function tick(now){
@@ -295,9 +450,45 @@ button,select{font:inherit}
   requestAnimationFrame(tick);
  });
 
+ const volumeControls=[
+  ["masterVolume","masterValue","master"],["effectVolume","effectValue","effects"],
+  ["ambienceVolume","ambienceValue","ambience"],["voiceVolume","voiceValue","voice"]
+ ];
+ volumeControls.forEach(([inputId,valueId,type])=>{
+  const input=$(inputId),value=$(valueId);
+  input.addEventListener("input",()=>{
+   const amount=Number(input.value);
+   value.textContent=amount+"%";
+   if(type==="master")masterVolume=amount;
+   if(type==="effects")effectsVolume=amount;
+   if(type==="ambience")ambienceVolume=amount;
+   if(type==="voice")voiceVolume=amount;
+   updateAudioLevels();
+  });
+  input.addEventListener("change",()=>playUiSound("select"));
+ });
+ $("muteSounds").addEventListener("click",()=>{
+  audioMuted=!audioMuted;
+  $("muteSounds").textContent=audioMuted?"UNMUTE ALL SOUNDS":"MUTE ALL SOUNDS";
+  $("muteSounds").setAttribute("aria-pressed",String(audioMuted));
+  updateAudioLevels();
+  if(audioMuted&&"speechSynthesis"in window)speechSynthesis.cancel();
+  if(!audioMuted)playUiSound("confirm");
+ });
+ $("testSound").addEventListener("click",()=>playUiSound("confirm"));
+ document.addEventListener("pointerover",event=>{
+  const button=event.target.closest("button");
+  if(button&&!button.contains(event.relatedTarget))playUiSound("hover");
+ });
+ document.addEventListener("click",event=>{
+  if(event.target.closest("button"))playUiSound("click");
+  else if(event.target.closest("select"))playUiSound("select");
+ });
+
  window.addEventListener("pagehide",()=>{
   if(permissionStream)permissionStream.getTracks().forEach(track=>track.stop());
   if(activeStream)activeStream.getTracks().forEach(track=>track.stop());
+  stopMenuAmbience();
   if("speechSynthesis"in window)speechSynthesis.cancel();
  });
 })();
