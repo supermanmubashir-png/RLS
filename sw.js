@@ -1,4 +1,4 @@
-const CACHE_NAME = "rls-shell-v2";
+const CACHE_NAME = "rls-shell-v3";
 const APP_SHELL = ["./", "./index.html", "./game.html", "./manifest.json", "./icon.png"];
 
 self.addEventListener("install", event => {
