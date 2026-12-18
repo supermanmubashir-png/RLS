@@ -9,7 +9,7 @@ Download **[MasterTheftSim.rbxlx](https://raw.githubusercontent.com/supermanmuba
 
 The place file contains a saved static fallback map and spawn directly in Workspace, plus its server Script and client LocalScript in the correct Roblox services. The static map remains visible if the server script fails before finishing setup. You do not need to create folders or paste scripts manually.
 
-## In this build
+## Version 1.2.1 update\n\n- Compact HUD spacing to reduce screen obstruction.\n- Added an in-game graphics settings panel with Low, Medium, High, Ultra and Extreme visual-effect presets.\n- Added a Future-lighting setup, atmosphere, bloom, sun rays and color grading as a FRONTLINES-inspired visual foundation.\n- Existing touch quick actions remain available alongside Roblox's native movement and jump controls.\n- Roblox's overall renderer quality remains controlled by the Roblox client; these presets adjust MTS lighting and post-processing only.\n\n## In this build
 
 Original four-district city greybox, walk-in building shells, traffic placeholders, pathfinding pedestrian placeholders, day/night and weather variation, city jobs, personal car prototype, property listings, collectible tokens, player cash/level saving, crews, map/phone HUD, first/third-person camera and PC/touch/controller input hooks.
 
@@ -91,7 +91,7 @@ This is a single Roblox server / shared-session prototype. Roblox handles matchm
 
 ## Performance
 
-The city is intentionally a **greybox**, not photorealistic art. It uses simple Parts so the experience can be edited without paid models. For lower-end PCs and mobile:
+The city is still an original **greybox/prototype**, not photorealistic FRONTLINES-equivalent art. The new lighting and post-processing are a visual foundation, not a claim of matching FRONTLINES asset quality. It uses simple Parts so the experience can be edited without paid models. For lower-end PCs and mobile:
 - Keep Workspace streaming enabled when you configure the published experience.
 - Start with the current four-district footprint and modest NPC/traffic counts.
 - Prefer reusable MeshParts and texture atlases when replacing placeholders.
