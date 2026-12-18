@@ -145,7 +145,7 @@ local properties={
  {id="garden_home",name="Garden Home",price=6500,pos=Vector3.new(-250,0,250)},
  {id="workshop",name="Workshop Unit",price=5200,pos=Vector3.new(250,0,250)}
 }
-local profiles={}
+-- profiles table is declared once at the top of the server script.
 for _,pr in ipairs(properties) do
  local marker=part(folder(world,"PropertyListings"),pr.id,Vector3.new(9,4,2),CFrame.new(pr.pos.X,2,pr.pos.Z),Color3.fromRGB(39,81,108),Enum.Material.Metal)
  sign(marker.Parent,pr.name.." • $"..pr.price,CFrame.new(pr.pos.X,2,pr.pos.Z-1.3),Vector3.new(10,4,0.35))
