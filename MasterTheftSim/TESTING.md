@@ -10,7 +10,7 @@
 - [ ] Use Test > Start with 2 clients.
 - [ ] Confirm both clients spawn in the same server city.
 - [ ] Create a crew from client A.
-- [ ] Join the crew from client B using a later crew-invite UI milestone (currently only Create/Leave and server join action plumbing).
+- [ ] Open the CREW panel on client B, enter client A's Roblox User ID and press JOIN.
 - [ ] Spawn a garage car and verify the other client can see it.
 - [ ] Start courier activity on both clients and complete checkpoints independently.
 - [ ] Confirm each reward is server-awarded only once per run.
