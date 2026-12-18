@@ -317,7 +317,7 @@ local function setup(p)
  local cash=Instance.new("IntValue"); cash.Name="Cash"; cash.Value=d.Cash; cash.Parent=ls
  local level=Instance.new("IntValue"); level.Name="Level"; level.Value=d.Level; level.Parent=ls
  publish(p,d)
- p:SetAttribute("MTS_JobText","Visit City Services to start a job"); p:SetAttribute("MTS_JobActive",false); p:SetAttribute("MTS_JobProgress",0)
+ p:SetAttribute("MTS_JobText","Visit City Services to start a job"); p:SetAttribute("MTS_JobActive",false); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_StoryActive",false); p:SetAttribute("MTS_StoryText","Open City Connect to begin Jack’s story.")
  p.CharacterAdded:Connect(function(ch)
   local h=ch:WaitForChild("Humanoid",10)
   if h then h.MaxHealth=100; h.Health=100; d.Health=100; h.HealthChanged:Connect(function(v) d.Health=math.floor(v); p:SetAttribute("MTS_Health",d.Health) end) end
@@ -325,7 +325,7 @@ local function setup(p)
 end
 Players.PlayerAdded:Connect(setup)
 Players.PlayerRemoving:Connect(function(p)
- save(p); profiles[p]=nil; jobs[p]=nil; if vehicles[p] then vehicles[p]:Destroy() end; vehicles[p]=nil
+ save(p); profiles[p]=nil; jobs[p]=nil; storyProgress[p]=nil; if vehicles[p] then vehicles[p]:Destroy() end; vehicles[p]=nil
  local c=crewOf[p]
  if c then for i=#c.Members,1,-1 do if c.Members[i]==p then table.remove(c.Members,i) end end; crewOf[p]=nil
   if #c.Members==0 then crews[c.Id]=nil else if c.Leader==p then c.Leader=c.Members[1] end; for _,m in ipairs(c.Members) do m:SetAttribute("MTS_CrewCount",#c.Members) end end
@@ -346,11 +346,46 @@ local function leaveCrew(p)
  crewOf[p]=nil; p:SetAttribute("MTS_CrewId",0); p:SetAttribute("MTS_CrewName",""); p:SetAttribute("MTS_CrewCount",0)
  if #c.Members==0 then crews[c.Id]=nil else if c.Leader==p then c.Leader=c.Members[1] end; for _,m in ipairs(c.Members) do m:SetAttribute("MTS_CrewCount",#c.Members) end end
 end
+
+-- MTS_STORY_CHAPTER_1: Jack's original opening chapter.
+local storyProgress={}
+local storyPoints={
+ {name="City Welcome",pos=Vector3.new(0,2,43),hint="Meet the city guide at the welcome plaza."},
+ {name="Downtown Lookout",pos=Vector3.new(-145,2,-140),hint="Visit the Downtown lookout."},
+ {name="Garage District",pos=Vector3.new(145,2,145),hint="Check in at the transport district."}
+}
+local storyFolder=folder(world,"JackStoryChapter1")
+for i,point in ipairs(storyPoints) do
+ local marker=part(storyFolder,"JackStoryMarker_"..i,Vector3.new(5,0.8,5),CFrame.new(point.pos),Color3.fromRGB(244,190,83),Enum.Material.Neon,true,false)
+ marker.Transparency=0.82
+ local glow=Instance.new("PointLight"); glow.Color=marker.Color; glow.Brightness=0.8; glow.Range=12; glow.Parent=marker
+ local pr=prompt(marker,"Story check-in",point.name,0.25)
+ pr.Triggered:Connect(function(player)
+  local progress=storyProgress[player]
+  local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+  if not progress or progress.Next~=i or not root or (root.Position-marker.Position).Magnitude>16 then return end
+  progress.Next+=1
+  if progress.Next>#storyPoints then
+   local data=profiles[player]
+   if data then data.Cash+=750; data.Level+=1; player:SetAttribute("MTS_Cash",data.Cash); player:SetAttribute("MTS_Level",data.Level) end
+   storyProgress[player]=nil
+   player:SetAttribute("MTS_StoryActive",false)
+   player:SetAttribute("MTS_StoryText","Chapter 1 complete • +$750")
+   tell(player,"Jack's First Day complete! Chapter reward: $750.")
+  else
+   player:SetAttribute("MTS_StoryText",storyPoints[progress.Next].hint)
+   tell(player,"Story objective updated: "..storyPoints[progress.Next].name)
+  end
+ end)
+end
+
 action.OnServerEvent:Connect(function(p,kind,value)
  local d=profiles[p]; if not d then return end
  cooldowns[p]=cooldowns[p] or {}; local now=os.clock()
  if cooldowns[p][kind] and now-cooldowns[p][kind]<0.2 then return end; cooldowns[p][kind]=now
- if kind=="SpawnCar" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root and (root.Position-garage.Position).Magnitude<50 then spawnCar(p) else tell(p,"Use the Public Garage kiosk.") end
+ if kind=="StartStory" then
+  if storyProgress[p] then tell(p,"Jack’s chapter is already active.") else storyProgress[p]={Next=1}; p:SetAttribute("MTS_StoryActive",true); p:SetAttribute("MTS_StoryText",storyPoints[1].hint); tell(p,"Story started: Jack’s First Day. Follow the gold check-in markers.") end
+ elseif kind=="SpawnCar" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root and (root.Position-garage.Position).Magnitude<50 then spawnCar(p) else tell(p,"Use the Public Garage kiosk.") end
  elseif kind=="StartJob" then if not (jobs[p] and jobs[p].Active) then jobs[p]={Active=true,Next=1,Progress=0}; p:SetAttribute("MTS_JobText","Courier route: visit blue checkpoints"); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_JobActive",true); tell(p,"Courier route started.") end
  elseif kind=="Outfit" then changeOutfit(p)
  elseif kind=="Snack" then if d.Cash>=50 then d.Cash-=50; d.Stamina=100; local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid"); if h then h.Health=math.min(h.MaxHealth,h.Health+15) end; publish(p,d); tell(p,"Cafe snack bought for $50.") else tell(p,"You need $50 for a snack.") end
@@ -447,6 +482,7 @@ button(crew,"LEAVE",UDim2.fromOffset(88,38),UDim2.fromOffset(218,104),function()
 button(crew,"CLOSE",UDim2.new(1,-28,0,32),UDim2.fromOffset(14,160),function() crew.Visible=false end)
 local apps={
  {"CITY MAP","Find your district",function() action:FireServer("Map") end},
+ {"JACK STORY","Start Chapter 1",function() action:FireServer("StartStory"); phone.Visible=false; phoneOpen=false end},
  {"CITY JOBS","Start courier route",function() action:FireServer("StartJob") end},
  {"GARAGE","Request your car",function() action:FireServer("SpawnCar") end},
  {"STYLE STUDIO","Change outfit",function() action:FireServer("Outfit") end},
@@ -502,10 +538,10 @@ local function refresh()
  fill(health,humanoid and humanoid.Health or player:GetAttribute("MTS_Health") or 100)
  fill(stamina,player:GetAttribute("MTS_Stamina") or 100); fill(armor,player:GetAttribute("MTS_Armor") or 100)
  cash.Text="$"..tostring(player:GetAttribute("MTS_Cash") or 1200)
- jobText.Text=player:GetAttribute("MTS_JobText") or "Visit City Services to start a job"
+ jobText.Text=player:GetAttribute("MTS_StoryActive") and (player:GetAttribute("MTS_StoryText") or "Jack’s First Day") or (player:GetAttribute("MTS_JobText") or "Visit City Services to start a job")
  district.Text=string.upper(player:GetAttribute("MTS_District") or "CITY")
 end
-for _,a in ipairs({"MTS_Cash","MTS_Level","MTS_Stamina","MTS_Armor","MTS_Health","MTS_JobText","MTS_District","MTS_CrewName"}) do player:GetAttributeChangedSignal(a):Connect(refresh) end
+for _,a in ipairs({"MTS_Cash","MTS_Level","MTS_Stamina","MTS_Armor","MTS_Health","MTS_JobText","MTS_StoryText","MTS_StoryActive","MTS_District","MTS_CrewName"}) do player:GetAttributeChangedSignal(a):Connect(refresh) end
 task.spawn(function() while gui.Parent do refresh(); task.wait(0.25) end end)
 UserInputService.InputBegan:Connect(function(input,processed)
  if processed then return end
