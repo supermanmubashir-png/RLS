@@ -1,6 +1,6 @@
 # Master Theft Sim — production roadmap
 
-## Current milestone: Multiplayer city sandbox foundation
+## Version 1.2.1 visual foundation\n- [x] Compact HUD spacing pass\n- [x] In-game visual-effect presets (Low through Extreme)\n- [x] Future lighting, atmosphere, bloom, sun rays and color grading\n- [x] Existing touch actions retained\n\n## Current milestone: Multiplayer city sandbox foundation
 Implemented in this repository folder:
 - [x] Server-generated four-district city greybox
 - [x] Shared multiplayer session
@@ -14,7 +14,7 @@ Implemented in this repository folder:
 - [x] Free-to-play project setup
 
 ## Milestone 2 — city quality
-- [ ] Replace greybox buildings with original modular architecture kits.
+- [ ] Replace greybox buildings with original modular architecture kits. **Required for the actual FRONTLINES-level visual target; lighting alone is not enough.**
 - [ ] Create unique, furnished interiors for apartments, shops, offices and public spaces.
 - [ ] Add district landmarks, parks, transit hubs and waterfront.
 - [ ] Add road markings, signs, traffic lights and better sidewalks.
@@ -65,3 +65,4 @@ Implemented in this repository folder:
 ## Quality target
 
 The target is an original, polished open-world sandbox with a comparable *breadth of systems* to classic large open-world games over time. It is not realistic to promise GTA IV/VI fidelity, map scale, story length or production quality from a single code generation. Art, animation, sound, content and QA are major parts of that work.
+\n\n## FRONTLINES visual target\nThe goal is to approach Roblox FRONTLINES' visual quality as closely as Roblox and target devices permit. Version 1.2.1 adds lighting and post-processing foundations only. High-detail custom meshes, PBR texture sets, foliage, character and vehicle art, animation, interiors and device profiling remain required. Exact visual parity is not claimed.\n
