@@ -1,3 +1,26 @@
+# MASTER THEFT SIM — One-file Upload & Create
+
+**Creator credit: Created by Mubashir**  
+**Free-to-play:** No paid access or required purchases are included.
+
+## Fastest start: open the place file
+
+Download **[MasterTheftSim.rbxlx](https://raw.githubusercontent.com/supermanmubashir-png/RLS/main/MasterTheftSim/MasterTheftSim.rbxlx)**, then open Roblox Studio and choose **File → Open from File**. Select the downloaded file and press **Play** to test. When ready, use **File → Publish to Roblox** to publish it to your own experience.
+
+The place file already contains its server Script and client LocalScript in the correct Roblox services. You do not need to create folders or paste scripts manually.
+
+## In this build
+
+Original four-district city greybox, walk-in building shells, traffic placeholders, pathfinding pedestrian placeholders, day/night and weather variation, city jobs, personal car prototype, property listings, collectible tokens, player cash/level saving, crews, map/phone HUD, first/third-person camera and PC/touch/controller input hooks.
+
+## Honest scope note
+
+This is a playable prototype foundation, not a finished GTA V/VI or GTA IV-scale production. It uses original names and procedural placeholder geometry. More art, detailed interiors, vehicle physics, mission content, NPC behaviors, multiplayer QA and performance optimization are still required. It intentionally does not include copied Rockstar characters, maps, missions, dialogue, logos, music or extracted assets.
+
+For the editable source modules and longer roadmap, see the other files in this folder.
+
+---
+
 # MASTER THEFT SIM
 ### Free-to-play Roblox open-world multiplayer project
 
