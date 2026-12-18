@@ -59,6 +59,30 @@ local props=folder(world,"CityDetails")
 local trafficFolder=folder(world,"Traffic")
 local npcFolder=folder(world,"Residents")
 local interact=folder(world,"Interactables")
+
+-- FRONTLINES-inspired lighting foundation. Custom art assets are still needed for parity.
+pcall(function() Lighting.Technology=Enum.Technology.Future end)
+Lighting.GlobalShadows=true
+Lighting.Brightness=2
+Lighting.EnvironmentDiffuseScale=0.45
+Lighting.EnvironmentSpecularScale=0.7
+Lighting.Ambient=Color3.fromRGB(95,106,123)
+Lighting.OutdoorAmbient=Color3.fromRGB(135,145,158)
+Lighting.FogColor=Color3.fromRGB(173,190,205)
+Lighting.FogStart=350
+Lighting.FogEnd=1500
+local atmosphere=Lighting:FindFirstChild("MTS_Atmosphere") or Instance.new("Atmosphere")
+atmosphere.Name="MTS_Atmosphere"; atmosphere.Density=0.22; atmosphere.Offset=0.12
+atmosphere.Color=Color3.fromRGB(195,211,228); atmosphere.Decay=Color3.fromRGB(100,117,139)
+atmosphere.Haze=1; atmosphere.Parent=Lighting
+local bloom=Lighting:FindFirstChild("MTS_Bloom") or Instance.new("BloomEffect")
+bloom.Name="MTS_Bloom"; bloom.Intensity=0.22; bloom.Size=24; bloom.Threshold=1.1; bloom.Parent=Lighting
+local rays=Lighting:FindFirstChild("MTS_SunRays") or Instance.new("SunRaysEffect")
+rays.Name="MTS_SunRays"; rays.Intensity=0.06; rays.Spread=0.75; rays.Parent=Lighting
+local grade=Lighting:FindFirstChild("MTS_ColorGrade") or Instance.new("ColorCorrectionEffect")
+grade.Name="MTS_ColorGrade"; grade.Contrast=0.1; grade.Saturation=0.08
+grade.TintColor=Color3.fromRGB(255,246,233); grade.Parent=Lighting
+
 local C={road=Color3.fromRGB(39,43,49),walk=Color3.fromRGB(126,129,130),grass=Color3.fromRGB(76,111,77),gold=Color3.fromRGB(222,181,99),glass=Color3.fromRGB(89,151,174)}
 local districts={
  {id="DOWNTOWN",name="Downtown",center=Vector3.new(-210,0,-210),lo=42,hi=82,color=Color3.fromRGB(103,123,145),mat=Enum.Material.Concrete},
@@ -359,6 +383,7 @@ local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
 local RS=game:GetService("ReplicatedStorage")
 local TweenService=game:GetService("TweenService")
+local Lighting=game:GetService("Lighting")
 local player=Players.LocalPlayer
 local remote=RS:WaitForChild("MTS_Remotes")
 local action=remote:WaitForChild("Action")
@@ -389,22 +414,22 @@ end
 local toast=label(gui,"",UDim2.fromOffset(430,28),UDim2.new(0.5,-215,1,-154),12,Color3.fromRGB(255,229,176)); toast.TextXAlignment=Enum.TextXAlignment.Center
 local function localNotice(s) toast.Text=tostring(s); task.delay(3,function() if toast.Text==tostring(s) then toast.Text="" end end) end
 notice.OnClientEvent:Connect(localNotice)
-local brand=panel("Brand",UDim2.fromOffset(282,66),UDim2.fromOffset(16,16))
+local brand=panel("Brand",UDim2.fromOffset(236,56),UDim2.fromOffset(12,12))
 label(brand,"MASTER THEFT SIM",UDim2.new(1,-20,0,25),UDim2.fromOffset(12,5),16,Color3.fromRGB(246,238,220))
 label(brand,"FREE OPEN WORLD  •  CREATED BY MUBASHIR",UDim2.new(1,-20,0,18),UDim2.fromOffset(12,36),9,Color3.fromRGB(146,179,196))
-local wallet=panel("Wallet",UDim2.fromOffset(158,66),UDim2.new(1,-16,0,16),Vector2.new(1,0))
+local wallet=panel("Wallet",UDim2.fromOffset(132,56),UDim2.new(1,-12,0,12),Vector2.new(1,0))
 label(wallet,"WALLET",UDim2.new(1,-16,0,15),UDim2.fromOffset(12,5),10,Color3.fromRGB(143,177,194))
 local cash=label(wallet,"$1,200",UDim2.new(1,-16,0,28),UDim2.fromOffset(12,25),20,Color3.fromRGB(132,227,169))
-local stats=panel("PlayerStats",UDim2.fromOffset(232,118),UDim2.new(0,16,1,-16),Vector2.new(0,1))
+local stats=panel("PlayerStats",UDim2.fromOffset(202,104),UDim2.new(0,12,1,-12),Vector2.new(0,1))
 local function makeBar(name,y,color)
- label(stats,name,UDim2.fromOffset(67,18),UDim2.fromOffset(10,y),10,Color3.fromRGB(205,215,224))
- local bg=Instance.new("Frame"); bg.Position=UDim2.fromOffset(78,y+3); bg.Size=UDim2.fromOffset(142,12); bg.BackgroundColor3=Color3.fromRGB(51,60,69); bg.BorderSizePixel=0; bg.Parent=stats; round(bg,8)
+ label(stats,name,UDim2.fromOffset(61,16),UDim2.fromOffset(9,y),10,Color3.fromRGB(205,215,224))
+ local bg=Instance.new("Frame"); bg.Position=UDim2.fromOffset(72,y+3); bg.Size=UDim2.fromOffset(120,10); bg.BackgroundColor3=Color3.fromRGB(51,60,69); bg.BorderSizePixel=0; bg.Parent=stats; round(bg,8)
  local fill=Instance.new("Frame"); fill.Size=UDim2.fromScale(1,1); fill.BackgroundColor3=color; fill.BorderSizePixel=0; fill.Parent=bg; round(fill,8); return fill
 end
 local health=makeBar("HEALTH",10,Color3.fromRGB(85,210,136))
-local stamina=makeBar("STAMINA",46,Color3.fromRGB(83,174,244))
-local armor=makeBar("ARMOR",82,Color3.fromRGB(185,197,218))
-local mission=panel("Mission",UDim2.fromOffset(330,68),UDim2.new(0.5,0,0,16),Vector2.new(0.5,0))
+local stamina=makeBar("STAMINA",40,Color3.fromRGB(83,174,244))
+local armor=makeBar("ARMOR",70,Color3.fromRGB(185,197,218))
+local mission=panel("Mission",UDim2.fromOffset(270,58),UDim2.new(0.5,0,0,12),Vector2.new(0.5,0))
 label(mission,"CURRENT ACTIVITY",UDim2.new(1,-20,0,16),UDim2.fromOffset(12,5),10,Color3.fromRGB(143,179,197))
 local jobText=label(mission,"Visit City Services to start a job",UDim2.new(1,-20,0,37),UDim2.fromOffset(12,25),12,Color3.fromRGB(246,241,229)); jobText.TextWrapped=true
 local district=label(gui,"CENTRAL CITY",UDim2.fromOffset(210,22),UDim2.new(1,-228,1,-30),10,Color3.fromRGB(235,239,242)); district.TextXAlignment=Enum.TextXAlignment.Right
@@ -438,6 +463,39 @@ button(touch,"CROUCH",UDim2.fromOffset(98,42),UDim2.fromOffset(110,0),function()
 button(touch,"CAMERA",UDim2.fromOffset(98,42),UDim2.fromOffset(0,50),cameraToggle)
 button(touch,"PHONE",UDim2.fromOffset(98,42),UDim2.fromOffset(110,50),function() phoneOpen=not phoneOpen; phone.Visible=phoneOpen end)
 button(touch,"PING",UDim2.fromOffset(98,42),UDim2.fromOffset(55,100),function() action:FireServer("WorldPing") end)
+
+
+-- Graphics presets adjust game effects; Roblox base quality is set in the Roblox client.
+local settings=panel("SettingsPanel",UDim2.fromOffset(330,318),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5))
+settings.Visible=false
+label(settings,"DISPLAY & GRAPHICS",UDim2.new(1,-55,0,26),UDim2.fromOffset(14,10),15,Color3.fromRGB(246,238,220))
+label(settings,"Presets adjust Master Theft Sim visual effects.",UDim2.new(1,-28,0,28),UDim2.fromOffset(14,39),10,Color3.fromRGB(158,181,196))
+button(settings,"×",UDim2.fromOffset(30,28),UDim2.new(1,-42,0,8),function() settings.Visible=false end)
+local presetStatus=label(settings,"Preset: HIGH",UDim2.new(1,-28,0,20),UDim2.fromOffset(14,72),11,Color3.fromRGB(143,220,174))
+local function setPreset(name)
+ local presets={
+  LOW={shadows=false,bloom=false,sun=false,color=false,brightness=1.65},
+  MEDIUM={shadows=true,bloom=false,sun=false,color=true,brightness=1.8},
+  HIGH={shadows=true,bloom=true,sun=true,color=true,brightness=2},
+  ULTRA={shadows=true,bloom=true,sun=true,color=true,brightness=2.15},
+  EXTREME={shadows=true,bloom=true,sun=true,color=true,brightness=2.25}
+ }
+ local p=presets[name] or presets.HIGH
+ pcall(function() Lighting.GlobalShadows=p.shadows; Lighting.Brightness=p.brightness end)
+ for _,obj in ipairs(Lighting:GetChildren()) do
+  if obj:IsA("BloomEffect") then obj.Enabled=p.bloom
+  elseif obj:IsA("SunRaysEffect") then obj.Enabled=p.sun
+  elseif obj:IsA("ColorCorrectionEffect") then obj.Enabled=p.color end
+ end
+ presetStatus.Text="Preset: "..name
+end
+for i,name in ipairs({"LOW","MEDIUM","HIGH","ULTRA","EXTREME"}) do
+ local col=(i-1)%2; local row=math.floor((i-1)/2)
+ button(settings,name,UDim2.fromOffset(140,38),UDim2.fromOffset(14+col*152,102+row*46),function() setPreset(name) end)
+end
+label(settings,"Roblox's base graphics slider is controlled in its own settings.",UDim2.new(1,-28,0,32),UDim2.fromOffset(14,246),9,Color3.fromRGB(158,181,196)).TextWrapped=true
+button(settings,"CLOSE",UDim2.fromOffset(140,32),UDim2.fromOffset(14,282),function() settings.Visible=false end)
+button(gui,"⚙",UDim2.fromOffset(40,40),UDim2.new(1,-12,0,76),function() settings.Visible=not settings.Visible end)
 
 local function fill(bar,val) TweenService:Create(bar,TweenInfo.new(0.14),{Size=UDim2.new(math.clamp((tonumber(val) or 0)/100,0,1),0,1,0)}):Play() end
 local function refresh()
