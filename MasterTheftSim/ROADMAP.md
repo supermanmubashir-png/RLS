@@ -13,7 +13,7 @@ Implemented in this repository folder:
 - [x] HUD, touch actions, controller input hooks
 - [x] Free-to-play project setup
 
-## Milestone 2 — city quality
+## Story milestone — Chapter 1 foundation\n- [x] Add Jack’s original opening chapter, “Jack’s First Day.”\n- [x] Add three server-validated story check-ins.\n- [x] Add chapter objective text to the compact HUD and phone entry.\n- [x] Award the chapter completion reward on the server.\n- [ ] Add dialogue scenes, character animation, branching choices and later chapters.\n\n## Milestone 2 — city quality
 - [ ] Replace greybox buildings with original modular architecture kits. **Required for the actual FRONTLINES-level visual target; lighting alone is not enough.**
 - [ ] Create unique, furnished interiors for apartments, shops, offices and public spaces.
 - [ ] Add district landmarks, parks, transit hubs and waterfront.
