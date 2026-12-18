@@ -9,6 +9,7 @@ local humanoid
 local firstPerson = false
 local sprinting = false
 local crouching = false
+local crewPanel
 
 local function applyCamera()
     if firstPerson then
@@ -163,7 +164,70 @@ button("CROUCH",UDim2.fromOffset(110,0),function() setCrouch(not crouching) end)
 button("CAMERA",UDim2.fromOffset(0,56),toggleCamera)
 button("GARAGE",UDim2.fromOffset(110,56),function() actionRemote:FireServer("SpawnCar") end)
 button("PING",UDim2.fromOffset(0,112),function() actionRemote:FireServer("WorldPing") end)
-button("CREW",UDim2.fromOffset(110,112),function() actionRemote:FireServer("CreateCrew") end)
+button("CREW",UDim2.fromOffset(110,112),function() if crewPanel then crewPanel.Visible = not crewPanel.Visible end end)
+
+-- Crew panel: create a crew, join a player's crew by Roblox user ID, or leave.
+crewPanel = panel(gui,"CrewPanel",UDim2.fromOffset(310,220),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5))
+crewPanel.Visible = false
+label(crewPanel,"MULTIPLAYER CREW",UDim2.new(1,-24,0,24),UDim2.fromOffset(14,10),14,Color3.fromRGB(246,236,216))
+
+local userIdBox = Instance.new("TextBox")
+userIdBox.Name = "CrewLeaderUserId"
+userIdBox.Position = UDim2.fromOffset(14,46)
+userIdBox.Size = UDim2.new(1,-28,0,38)
+userIdBox.BackgroundColor3 = Color3.fromRGB(35,48,60)
+userIdBox.TextColor3 = Color3.fromRGB(248,249,250)
+userIdBox.PlaceholderColor3 = Color3.fromRGB(171,184,195)
+userIdBox.PlaceholderText = "Player User ID to join"
+userIdBox.Text = ""
+userIdBox.ClearTextOnFocus = false
+userIdBox.Font = Enum.Font.Gotham
+userIdBox.TextSize = 13
+userIdBox.Parent = crewPanel
+round(userIdBox,9)
+
+local function crewActionButton(text, x, callback)
+    local b = Instance.new("TextButton")
+    b.Position = UDim2.fromOffset(x,96)
+    b.Size = UDim2.fromOffset(88,38)
+    b.BackgroundColor3 = Color3.fromRGB(37,91,116)
+    b.TextColor3 = Color3.fromRGB(255,255,255)
+    b.Text = text
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 11
+    b.Parent = crewPanel
+    round(b,9)
+    b.Activated:Connect(callback)
+end
+
+crewActionButton("CREATE",14,function()
+    actionRemote:FireServer("CreateCrew")
+    crewPanel.Visible = false
+end)
+crewActionButton("JOIN",111,function()
+    local userId = tonumber(userIdBox.Text)
+    if userId and userId > 0 then
+        actionRemote:FireServer("JoinCrew",userId)
+        crewPanel.Visible = false
+    else
+        noticeLabel.Text = "Enter a valid Roblox user ID"
+    end
+end)
+crewActionButton("LEAVE",208,function()
+    actionRemote:FireServer("LeaveCrew")
+    crewPanel.Visible = false
+end)
+
+local closeCrew = Instance.new("TextButton")
+closeCrew.Position = UDim2.new(1,-34,0,8)
+closeCrew.Size = UDim2.fromOffset(24,24)
+closeCrew.BackgroundTransparency = 1
+closeCrew.Text = "×"
+closeCrew.TextColor3 = Color3.fromRGB(235,240,245)
+closeCrew.TextSize = 22
+closeCrew.Font = Enum.Font.Gotham
+closeCrew.Parent = crewPanel
+closeCrew.Activated:Connect(function() crewPanel.Visible = false end)
 
 local function updateFill(fill,value)
     TweenService:Create(fill,TweenInfo.new(0.15),{Size=UDim2.new(math.clamp((tonumber(value) or 0)/100,0,1),0,1,0)}):Play()
@@ -205,7 +269,7 @@ UserInputService.InputBegan:Connect(function(input,processed)
     elseif input.KeyCode == Enum.KeyCode.G or input.KeyCode == Enum.KeyCode.DPadUp then
         actionRemote:FireServer("WorldPing")
     elseif input.KeyCode == Enum.KeyCode.K or input.KeyCode == Enum.KeyCode.DPadDown then
-        actionRemote:FireServer("CreateCrew")
+        crewPanel.Visible = not crewPanel.Visible
     elseif input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonX then
         actionRemote:FireServer("SpawnCar")
     end
