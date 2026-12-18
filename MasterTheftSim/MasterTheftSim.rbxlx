@@ -14,13 +14,27 @@ local PathfindingService=game:GetService("PathfindingService")
 local Debris=game:GetService("Debris")
 local Workspace=game:GetService("Workspace")
 local rng=Random.new(67)
-local STORE; pcall(function() STORE=DSS:GetDataStore("MTS_Free_Profile_v1") end)
-local remoteFolder=RS:FindFirstChild("MTS_Remotes") or Instance.new("Folder",RS)
+
+-- Create networking first: the client waits for these objects during startup.
+-- DataStore availability must never prevent the remotes from being created.
+local remoteFolder=RS:FindFirstChild("MTS_Remotes") or Instance.new("Folder")
 remoteFolder.Name="MTS_Remotes"
-local action=remoteFolder:FindFirstChild("Action") or Instance.new("RemoteEvent",remoteFolder)
+remoteFolder.Parent=RS
+local action=remoteFolder:FindFirstChild("Action") or Instance.new("RemoteEvent")
 action.Name="Action"
-local notice=remoteFolder:FindFirstChild("Notice") or Instance.new("RemoteEvent",remoteFolder)
+action.Parent=remoteFolder
+local notice=remoteFolder:FindFirstChild("Notice") or Instance.new("RemoteEvent")
 notice.Name="Notice"
+notice.Parent=remoteFolder
+
+-- DataStore access is optional in local Studio tests.
+local STORE
+local storeOK,storeError=pcall(function()
+    STORE=DSS:GetDataStore("MTS_Free_Profile_v1")
+end)
+if not storeOK then
+    warn("[MTS] DataStore unavailable; session-only progress enabled: "..tostring(storeError))
+end
 local profiles, jobs, vehicles, crews, crewOf, cooldowns = {},{},{},{},{},{}
 local nextCrew=1
 local function tell(p,msg) if p and p.Parent then notice:FireClient(p,tostring(msg)) end end
