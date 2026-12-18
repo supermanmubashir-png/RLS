@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<External>null</External><External>nil</External>
+<Item class="Workspace" referent="RBX1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool></Properties></Item>
+<Item class="ReplicatedStorage" referent="RBX2"><Properties><string name="Name">ReplicatedStorage</string></Properties></Item>
+<Item class="ServerScriptService" referent="RBX5"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX4"><Properties><string name="Name">MasterTheftSim</string></Properties><Item class="Script" referent="RBX3"><Properties><string name="Name">MasterTheftSim.server.lua</string><bool name="Disabled">false</bool><ProtectedString name="Source"><![CDATA[-- MASTER THEFT SIM | server systems
+-- Original free-to-play city sandbox. Creator credit: Mubashir.
+local Players=game:GetService("Players")
+local RS=game:GetService("ReplicatedStorage")
+local DSS=game:GetService("DataStoreService")
+local Lighting=game:GetService("Lighting")
+local RunService=game:GetService("RunService")
+local PathfindingService=game:GetService("PathfindingService")
+local Debris=game:GetService("Debris")
+local Workspace=game:GetService("Workspace")
+local rng=Random.new(67)
+local STORE=DSS:GetDataStore("MTS_Free_Profile_v1")
+local remoteFolder=RS:FindFirstChild("MTS_Remotes") or Instance.new("Folder",RS)
+remoteFolder.Name="MTS_Remotes"
+local action=remoteFolder:FindFirstChild("Action") or Instance.new("RemoteEvent",remoteFolder)
+action.Name="Action"
+local notice=remoteFolder:FindFirstChild("Notice") or Instance.new("RemoteEvent",remoteFolder)
+notice.Name="Notice"
+local profiles, jobs, vehicles, crews, crewOf, cooldowns = {},{},{},{},{},{}
+local nextCrew=1
+local function tell(p,msg) if p and p.Parent then notice:FireClient(p,tostring(msg)) end end
+local function folder(parent,name) local f=Instance.new("Folder"); f.Name=name; f.Parent=parent; return f end
+local function part(parent,name,size,cf,color,mat,anchored,collide)
+ local p=Instance.new("Part"); p.Name=name; p.Size=size; p.CFrame=cf; p.Color=color or Color3.fromRGB(170,170,170); p.Material=mat or Enum.Material.SmoothPlastic; p.Anchored=anchored~=false; p.CanCollide=collide~=false; p.TopSurface=Enum.SurfaceType.Smooth; p.BottomSurface=Enum.SurfaceType.Smooth; p.Parent=parent; return p
+end
+local function prompt(p,verb,obj,hold)
+ local q=Instance.new("ProximityPrompt"); q.ActionText=verb; q.ObjectText=obj; q.HoldDuration=hold or 0.35; q.MaxActivationDistance=12; q.RequiresLineOfSight=false; q.Parent=p; return q
+end
+local function sign(parent,text,cf,size)
+ local p=part(parent,"CitySign",size or Vector3.new(22,4,0.5),cf,Color3.fromRGB(23,31,40),Enum.Material.Slate,true,false)
+ local gui=Instance.new("SurfaceGui"); gui.Face=Enum.NormalId.Front; gui.PixelsPerStud=35; gui.Parent=p
+ local l=Instance.new("TextLabel"); l.Size=UDim2.fromScale(1,1); l.BackgroundTransparency=1; l.Text=text; l.TextColor3=Color3.fromRGB(245,238,220); l.Font=Enum.Font.GothamBold; l.TextScaled=true; l.Parent=gui
+ return p
+end
+local old=Workspace:FindFirstChild("MASTER_THEFT_WORLD"); if old then old:Destroy() end
+local world=folder(Workspace,"MASTER_THEFT_WORLD")
+local roads=folder(world,"RoadNetwork")
+local buildings=folder(world,"Buildings")
+local props=folder(world,"CityDetails")
+local trafficFolder=folder(world,"Traffic")
+local npcFolder=folder(world,"Residents")
+local interact=folder(world,"Interactables")
+local C={road=Color3.fromRGB(39,43,49),walk=Color3.fromRGB(126,129,130),grass=Color3.fromRGB(76,111,77),gold=Color3.fromRGB(222,181,99),glass=Color3.fromRGB(89,151,174)}
+local districts={
+ {id="DOWNTOWN",name="Downtown",center=Vector3.new(-210,0,-210),lo=42,hi=82,color=Color3.fromRGB(103,123,145),mat=Enum.Material.Concrete},
+ {id="RESIDENTIAL",name="Residential",center=Vector3.new(210,0,-210),lo=18,hi=34,color=Color3.fromRGB(189,157,126),mat=Enum.Material.Brick},
+ {id="LUXURY",name="Luxury Heights",center=Vector3.new(-210,0,210),lo=23,hi=45,color=Color3.fromRGB(220,211,190),mat=Enum.Material.SmoothPlastic},
+ {id="INDUSTRIAL",name="Industrial Park",center=Vector3.new(210,0,210),lo=20,hi=39,color=Color3.fromRGB(125,133,132),mat=Enum.Material.Metal}
+}
+part(world,"CityBase",Vector3.new(900,4,900),CFrame.new(0,-2,0),C.grass,Enum.Material.Grass)
+for _,x in ipairs({-330,-110,110,330}) do
+ part(roads,"MainRoad",Vector3.new(34,0.3,900),CFrame.new(x,0,0),C.road,Enum.Material.Asphalt)
+ part(roads,"Sidewalk",Vector3.new(7,0.55,900),CFrame.new(x-20,0.2,0),C.walk,Enum.Material.Concrete)
+ part(roads,"Sidewalk",Vector3.new(7,0.55,900),CFrame.new(x+20,0.2,0),C.walk,Enum.Material.Concrete)
+end
+for _,z in ipairs({-330,-110,110,330}) do
+ part(roads,"CrossRoad",Vector3.new(900,0.3,34),CFrame.new(0,0,z),C.road,Enum.Material.Asphalt)
+ part(roads,"Footpath",Vector3.new(900,0.55,7),CFrame.new(0,0.2,z-20),C.walk,Enum.Material.Concrete)
+ part(roads,"Footpath",Vector3.new(900,0.55,7),CFrame.new(0,0.2,z+20),C.walk,Enum.Material.Concrete)
+end
+for _,x in ipairs({-330,-110,110,330}) do for z=-420,420,48 do part(roads,"LaneLine",Vector3.new(0.6,0.1,18),CFrame.new(x,0.22,z),Color3.fromRGB(235,220,175),Enum.Material.Neon,true,false) end end
+for _,z in ipairs({-330,-110,110,330}) do for x=-420,420,48 do part(roads,"LaneLine",Vector3.new(18,0.1,0.6),CFrame.new(x,0.23,z),Color3.fromRGB(235,220,175),Enum.Material.Neon,true,false) end end
+local function tree(at,s)
+ part(props,"TreeTrunk",Vector3.new(2*s,7*s,2*s),CFrame.new(at+Vector3.new(0,3.5*s,0)),Color3.fromRGB(100,74,51),Enum.Material.Wood)
+ local crown=part(props,"TreeCanopy",Vector3.new(9*s,9*s,9*s),CFrame.new(at+Vector3.new(0,9*s,0)),Color3.fromRGB(56,108,69),Enum.Material.Grass); crown.Shape=Enum.PartType.Ball
+end
+local function lamp(at)
+ part(props,"LampPole",Vector3.new(0.6,13,0.6),CFrame.new(at+Vector3.new(0,6.5,0)),Color3.fromRGB(55,60,67),Enum.Material.Metal)
+ local h=part(props,"LampHead",Vector3.new(2.5,0.4,2),CFrame.new(at+Vector3.new(0,13,0)),Color3.fromRGB(255,226,184),Enum.Material.Neon,true,false)
+ local light=Instance.new("PointLight"); light.Brightness=1; light.Range=26; light.Color=Color3.fromRGB(255,222,178); light.Parent=h
+end
+local function building(d,pos,n)
+ local m=folder(buildings,d.id.."_Building_"..n)
+ local w,dep,h=rng:NextInteger(34,44),rng:NextInteger(30,42),rng:NextInteger(d.lo,d.hi)
+ local x,z=pos.X,pos.Z; local wt,dw,dh=2,9,13
+ local mat=d.mat
+ part(m,"LeftWall",Vector3.new(wt,h,dep),CFrame.new(x-w/2,h/2,z),d.color,mat)
+ part(m,"RightWall",Vector3.new(wt,h,dep),CFrame.new(x+w/2,h/2,z),d.color,mat)
+ part(m,"BackWall",Vector3.new(w,h,wt),CFrame.new(x,h/2,z-dep/2),d.color,mat)
+ part(m,"FrontLeft",Vector3.new((w-dw)/2,h,wt),CFrame.new(x-(w+dw)/4,h/2,z+dep/2),d.color,mat)
+ part(m,"FrontRight",Vector3.new((w-dw)/2,h,wt),CFrame.new(x+(w+dw)/4,h/2,z+dep/2),d.color,mat)
+ part(m,"DoorTop",Vector3.new(dw,h-dh,wt),CFrame.new(x,dh+(h-dh)/2,z+dep/2),d.color,mat)
+ part(m,"Roof",Vector3.new(w+2,2,dep+2),CFrame.new(x,h+1,z),d.color,mat)
+ part(m,"InteriorFloor",Vector3.new(w-2,1,dep-2),CFrame.new(x,0.5,z),Color3.fromRGB(167,157,140),Enum.Material.WoodPlanks)
+ part(m,"ReceptionCounter",Vector3.new(10,3,3),CFrame.new(x,2,z+5),Color3.fromRGB(91,67,48),Enum.Material.Wood)
+ part(m,"RoomDivider",Vector3.new(w-12,9,1),CFrame.new(x,4.5,z-dep/2+10),Color3.fromRGB(206,198,181),Enum.Material.Plaster)
+ local glass=part(m,"FacadeGlass",Vector3.new(w-10,math.max(5,h*0.22),0.25),CFrame.new(x,h*0.68,z+dep/2),C.glass,Enum.Material.Glass,true,false); glass.Transparency=0.3
+ sign(m,d.name:upper().." • "..n,CFrame.new(x,math.min(h-4,16),z+dep/2+0.6),Vector3.new(25,3,0.4))
+ if n%2==0 then tree(Vector3.new(x+w/2+7,0,z+dep/2),0.75) end
+end
+for _,d in ipairs(districts) do
+ local group=folder(buildings,d.id)
+ sign(group,d.name:upper(),CFrame.new(d.center.X,5,d.center.Z-95),Vector3.new(38,8,1))
+ local n=0
+ for row=-1,1 do for col=-1,0 do n+=1; building(d,d.center+Vector3.new(col*60,0,row*58),n) end end
+ for i=-1,1 do lamp(d.center+Vector3.new(i*52,0,-100)) end
+ for i=1,3 do tree(d.center+Vector3.new(-92,0,-80+i*45),0.8); tree(d.center+Vector3.new(92,0,-80+i*45),0.8) end
+end
+part(world,"CentralSquare",Vector3.new(78,1,78),CFrame.new(0,0.3,0),Color3.fromRGB(145,149,143),Enum.Material.Concrete)
+sign(world,"MASTER THEFT SIM  •  CREATED BY MUBASHIR",CFrame.new(0,10,-35),Vector3.new(48,7,1))
+local spawn=Instance.new("SpawnLocation"); spawn.Name="CitySpawn"; spawn.Size=Vector3.new(12,1,12); spawn.Position=Vector3.new(0,1,43); spawn.Anchored=true; spawn.Neutral=true; spawn.Duration=0; spawn.Parent=world
+
+local jobBoard=part(interact,"CityServices",Vector3.new(12,8,1),CFrame.new(17,4.5,16),Color3.fromRGB(25,34,43),Enum.Material.Metal)
+sign(interact,"CITY SERVICES • JOBS",CFrame.new(17,4.5,15),Vector3.new(15,5,0.4))
+local jobPrompt=prompt(jobBoard,"Start city route","City Services")
+local garage=part(interact,"PublicGarage",Vector3.new(12,5,8),CFrame.new(-21,2.5,18),Color3.fromRGB(39,86,118),Enum.Material.Metal)
+sign(interact,"CITY GARAGE",CFrame.new(-21,3,13.5),Vector3.new(12,4,0.4))
+local garagePrompt=prompt(garage,"Request personal car","Public Garage")
+local shopData={
+ {id="StyleStudio",name="Style Studio",pos=Vector3.new(240,0,-155),action="Change outfit"},
+ {id="CityCafe",name="City Cafe",pos=Vector3.new(-170,0,-150),action="Buy snack"},
+ {id="AutoCustoms",name="Auto Customs",pos=Vector3.new(245,0,245),action="Customize car"},
+ {id="TravelDesk",name="Travel Desk",pos=Vector3.new(-240,0,245),action="View city map"}
+}
+for _,s in ipairs(shopData) do
+ local k=part(interact,s.id,Vector3.new(12,5,8),CFrame.new(s.pos.X,2.5,s.pos.Z),Color3.fromRGB(43,73,92),Enum.Material.Metal)
+ sign(interact,s.name:upper(),CFrame.new(s.pos.X,3,s.pos.Z-4.5),Vector3.new(15,4,0.4))
+ local pr=prompt(k,s.action,s.name)
+ pr.Triggered:Connect(function(p)
+  if s.id=="StyleStudio" then action:FireClient(p,"OpenStyle")
+  elseif s.id=="CityCafe" then action:FireClient(p,"CafeOffer")
+  elseif s.id=="AutoCustoms" then action:FireClient(p,"AutoOffer")
+  else action:FireClient(p,"MapOffer") end
+ end)
+end
+
+local properties={
+ {id="starter_flat",name="Starter Flat",price=1800,pos=Vector3.new(250,0,-250)},
+ {id="city_loft",name="City Loft",price=4500,pos=Vector3.new(-250,0,-250)},
+ {id="garden_home",name="Garden Home",price=6500,pos=Vector3.new(-250,0,250)},
+ {id="workshop",name="Workshop Unit",price=5200,pos=Vector3.new(250,0,250)}
+}
+local profiles={}
+for _,pr in ipairs(properties) do
+ local marker=part(folder(world,"PropertyListings"),pr.id,Vector3.new(9,4,2),CFrame.new(pr.pos.X,2,pr.pos.Z),Color3.fromRGB(39,81,108),Enum.Material.Metal)
+ sign(marker.Parent,pr.name.." • $"..pr.price,CFrame.new(pr.pos.X,2,pr.pos.Z-1.3),Vector3.new(10,4,0.35))
+ prompt(marker,"Purchase property",pr.name,0.7).Triggered:Connect(function(p)
+  local data=profiles[p]; if not data then return end
+  if data.Owned[pr.id] then tell(p,"You already own this property."); return end
+  if data.Cash<pr.price then tell(p,"Not enough cash. Price: $"..pr.price); return end
+  data.Cash-=pr.price; data.Owned[pr.id]=true; p:SetAttribute("MTS_Cash",data.Cash); p:SetAttribute("MTS_Owned_"..pr.id,true); tell(p,"Property purchased: "..pr.name)
+ end)
+end
+
+local tokenFolder=folder(world,"CityCollectibles")
+local tokens={Vector3.new(-50,2,-50),Vector3.new(50,2,-50),Vector3.new(-50,2,50),Vector3.new(50,2,50),Vector3.new(-270,2,0),Vector3.new(270,2,0),Vector3.new(0,2,-270),Vector3.new(0,2,270)}
+for i,pos in ipairs(tokens) do
+ local t=part(tokenFolder,"CityToken_"..i,Vector3.new(2.2,2.2,2.2),CFrame.new(pos),C.gold,Enum.Material.Neon,true,false); t.Shape=Enum.PartType.Ball
+ prompt(t,"Collect","City token").Triggered:Connect(function(p)
+  local data=profiles[p]; local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+  if not data or data.Tokens[i] or not root or (root.Position-t.Position).Magnitude>15 then return end
+  data.Tokens[i]=true; data.Cash+=100; p:SetAttribute("MTS_Cash",data.Cash); t.Transparency=0.85; tell(p,"City token collected +$100")
+ end)
+end
+
+local route={Vector3.new(-145,2,-140),Vector3.new(145,2,-140),Vector3.new(145,2,145),Vector3.new(-145,2,145)}
+local routePrompts={}
+for i,pos in ipairs(route) do
+ local p=part(interact,"RouteCheckpoint_"..i,Vector3.new(8,1,8),CFrame.new(pos),Color3.fromRGB(69,182,229),Enum.Material.Neon,true,false); p.Transparency=0.2
+ local pr=prompt(p,"Check in","City route "..i,0.2); routePrompts[i]=pr
+ pr.Triggered:Connect(function(player)
+  local j=jobs[player]; local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+  if not j or not j.Active or j.Next~=i or not root or (root.Position-p.Position).Magnitude>15 then return end
+  j.Progress+=1; j.Next+=1; player:SetAttribute("MTS_JobProgress",j.Progress)
+  if j.Progress>=#route then
+   j.Active=false; local data=profiles[player]; data.Cash+=500; data.Level+=1
+   player:SetAttribute("MTS_Cash",data.Cash); player:SetAttribute("MTS_Level",data.Level)
+   player:SetAttribute("MTS_JobActive",false); player:SetAttribute("MTS_JobText","Route complete! +$500")
+   tell(player,"City route completed. Reward: $500")
+  else player:SetAttribute("MTS_JobText","Reach the next blue checkpoint"); tell(player,"Checkpoint "..j.Progress.."/"..#route) end
+ end)
+end
+jobPrompt.Triggered:Connect(function(p)
+ if jobs[p] and jobs[p].Active then tell(p,"Finish your current route first."); return end
+ jobs[p]={Active=true,Next=1,Progress=0}
+ p:SetAttribute("MTS_JobActive",true); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_JobText","City route: visit the blue checkpoints")
+ tell(p,"New city route started.")
+end)
+
+local function weld(root,other) local w=Instance.new("WeldConstraint"); w.Part0=root; w.Part1=other; w.Parent=root end
+local function spawnCar(p)
+ local char=p.Character; local root=char and char:FindFirstChild("HumanoidRootPart"); if not root then return end
+ if vehicles[p] and vehicles[p].Parent then vehicles[p]:Destroy() end
+ local car=Instance.new("Model"); car.Name="PersonalCar_"..p.UserId; car.Parent=world; car:SetAttribute("OwnerUserId",p.UserId)
+ local cf=root.CFrame*CFrame.new(0,0,-20)
+ local chassis=part(car,"Chassis",Vector3.new(7,1.5,13),cf*CFrame.new(0,2,0),Color3.fromRGB(42,105,152),Enum.Material.Metal,false,true); car.PrimaryPart=chassis
+ local roof=part(car,"Cabin",Vector3.new(5.5,1.8,5.5),chassis.CFrame*CFrame.new(0,1.5,-0.4),Color3.fromRGB(40,54,68),Enum.Material.Glass,false,false); roof.Transparency=0.25; weld(chassis,roof)
+ for _,side in ipairs({-1,1}) do for _,z in ipairs({-4.3,4.3}) do
+  local wh=part(car,"Wheel",Vector3.new(1.2,2.2,2.2),chassis.CFrame*CFrame.new(side*3.2,-0.25,z)*CFrame.Angles(0,0,math.rad(90)),Color3.fromRGB(22,23,25),Enum.Material.Rubber,false,false); wh.Shape=Enum.PartType.Cylinder; weld(chassis,wh)
+ end end
+ local seat=Instance.new("VehicleSeat"); seat.Name="DriverSeat"; seat.Size=Vector3.new(2.8,1,2.8); seat.CFrame=chassis.CFrame*CFrame.new(0,1.35,0.7); seat.Anchored=false; seat.Parent=car; weld(chassis,seat)
+ local bv=Instance.new("BodyVelocity"); bv.MaxForce=Vector3.new(150000,0,150000); bv.P=23000; bv.Parent=chassis
+ local bav=Instance.new("BodyAngularVelocity"); bav.MaxTorque=Vector3.new(0,90000,0); bav.P=20000; bav.Parent=chassis
+ pcall(function() chassis:SetNetworkOwner(p) end)
+ vehicles[p]=car
+ task.spawn(function() while car.Parent and p.Parent do
+  local occupant=seat.Occupant; local throttle=occupant and seat.ThrottleFloat or 0; local steer=occupant and seat.SteerFloat or 0
+  bv.Velocity=chassis.CFrame.LookVector*(throttle*58)+Vector3.new(0,chassis.AssemblyLinearVelocity.Y,0)
+  bav.AngularVelocity=Vector3.new(0,-steer*(math.abs(throttle)>0.05 and 1.4 or 0.55),0); task.wait(0.05)
+ end end)
+ local hum=char:FindFirstChildOfClass("Humanoid"); if hum then task.delay(0.35,function() if seat.Parent then seat:Sit(hum) end end) end
+ tell(p,"Your personal car is ready.")
+end
+garagePrompt.Triggered:Connect(spawnCar)
+
+local traffic={}
+for i=1,8 do
+ local m=Instance.new("Model"); m.Name="AmbientCar_"..i; m.Parent=trafficFolder
+ local lane=(i%2==0) and -1 or 1; local x=lane*88; local z=-390+i*95
+ local body=part(m,"Body",Vector3.new(7,1.6,13),CFrame.new(x,2,z),Color3.fromHSV(rng:NextNumber(),0.55,0.75),Enum.Material.SmoothPlastic,true,true); m.PrimaryPart=body
+ local top=part(m,"Cabin",Vector3.new(5.4,1.6,5.5),body.CFrame*CFrame.new(0,1.4,-0.4),Color3.fromRGB(37,50,64),Enum.Material.Glass,true,false); top.Transparency=0.3
+ table.insert(traffic,{Model=m,X=x,Z=z,Speed=lane*18})
+end
+RunService.Heartbeat:Connect(function(dt)
+ for _,v in ipairs(traffic) do v.Z+=dt*v.Speed; if v.Z>440 then v.Z=-440 elseif v.Z< -440 then v.Z=440 end; v.Model:PivotTo(CFrame.new(v.X,2,v.Z)*CFrame.Angles(0,v.Speed>0 and math.pi or 0,0)) end
+ for p,d in pairs(profiles) do
+  local ch=p.Character; local hum=ch and ch:FindFirstChildOfClass("Humanoid")
+  if hum then
+   local moving=hum.MoveDirection.Magnitude>0.05
+   if p:GetAttribute("MTS_Crouching") then hum.WalkSpeed=8; hum.HipHeight=1.2
+   elseif p:GetAttribute("MTS_Sprinting") and moving and d.Stamina>0 then hum.WalkSpeed=23; d.Stamina=math.max(0,d.Stamina-19*dt); if d.Stamina<=0 then p:SetAttribute("MTS_Sprinting",false) end
+   else hum.WalkSpeed=16; hum.HipHeight=2; d.Stamina=math.min(100,d.Stamina+14*dt) end
+   p:SetAttribute("MTS_Stamina",math.floor(d.Stamina)); p:SetAttribute("MTS_Health",math.floor(hum.Health))
+  end
+ end
+end)
+
+-- Lightweight R15 pedestrians with pathfinding wandering.
+local function resident(pos,i)
+ local ok,npc=pcall(function() return Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"),Enum.HumanoidRigType.R15) end)
+ if not ok or not npc then return end
+ npc.Name="CityResident_"..i; npc.Parent=npcFolder; npc:PivotTo(CFrame.new(pos+Vector3.new(0,3,0)))
+ local hum=npc:FindFirstChildOfClass("Humanoid"); if not hum then npc:Destroy(); return end
+ hum.DisplayName="Resident"; hum.WalkSpeed=8
+ task.spawn(function() while npc.Parent and hum.Health>0 do
+  local dest=pos+Vector3.new(rng:NextInteger(-32,32),0,rng:NextInteger(-32,32))
+  local path=PathfindingService:CreatePath({AgentRadius=2,AgentHeight=5,AgentCanJump=true})
+  local okPath=pcall(function() path:ComputeAsync(npc:GetPivot().Position,dest) end)
+  if okPath and path.Status==Enum.PathStatus.Success then
+   for _,wp in ipairs(path:GetWaypoints()) do if not npc.Parent then break end; if wp.Action==Enum.PathWaypointAction.Jump then hum.Jump=true end; hum:MoveTo(wp.Position); if not hum.MoveToFinished:Wait() then break end end
+  else hum:MoveTo(dest); hum.MoveToFinished:Wait() end
+  task.wait(rng:NextNumber(2,5))
+ end end)
+end
+local npcIndex=0
+for _,d in ipairs(districts) do for n=1,2 do npcIndex+=1; resident(d.center+Vector3.new(rng:NextInteger(-30,30),0,rng:NextInteger(-30,30)),npcIndex) end end
+
+local function publish(p,d)
+ p:SetAttribute("MTS_Cash",d.Cash); p:SetAttribute("MTS_Level",d.Level); p:SetAttribute("MTS_Stamina",d.Stamina); p:SetAttribute("MTS_Armor",d.Armor); p:SetAttribute("MTS_Health",d.Health)
+ local ls=p:FindFirstChild("leaderstats"); if ls then ls.Cash.Value=d.Cash; ls.Level.Value=d.Level end
+end
+local function save(p)
+ local d=profiles[p]; if not d then return end
+ local ok,err=pcall(function() STORE:UpdateAsync("u_"..p.UserId,function() return {Cash=d.Cash,Level=d.Level,Owned=d.Owned,Tokens=d.Tokens} end) end)
+ if not ok then warn("[MTS] Data save issue: "..tostring(err)) end
+end
+local function setup(p)
+ local d={Cash=STARTING_CASH,Level=1,Stamina=100,Armor=100,Health=100,Owned={},Tokens={}}
+ local ok,data=pcall(function() return STORE:GetAsync("u_"..p.UserId) end)
+ if ok and type(data)=="table" then d.Cash=math.max(0,tonumber(data.Cash) or STARTING_CASH); d.Level=math.max(1,tonumber(data.Level) or 1); if type(data.Owned)=="table" then d.Owned=data.Owned end; if type(data.Tokens)=="table" then d.Tokens=data.Tokens end end
+ profiles[p]=d
+ local ls=Instance.new("Folder"); ls.Name="leaderstats"; ls.Parent=p
+ local cash=Instance.new("IntValue"); cash.Name="Cash"; cash.Value=d.Cash; cash.Parent=ls
+ local level=Instance.new("IntValue"); level.Name="Level"; level.Value=d.Level; level.Parent=ls
+ publish(p,d)
+ p:SetAttribute("MTS_JobText","Visit City Services to start a job"); p:SetAttribute("MTS_JobActive",false); p:SetAttribute("MTS_JobProgress",0)
+ p.CharacterAdded:Connect(function(ch)
+  local h=ch:WaitForChild("Humanoid",10)
+  if h then h.MaxHealth=100; h.Health=100; d.Health=100; h.HealthChanged:Connect(function(v) d.Health=math.floor(v); p:SetAttribute("MTS_Health",d.Health) end) end
+ end)
+end
+Players.PlayerAdded:Connect(setup)
+Players.PlayerRemoving:Connect(function(p)
+ save(p); profiles[p]=nil; jobs[p]=nil; if vehicles[p] then vehicles[p]:Destroy() end; vehicles[p]=nil
+ local c=crewOf[p]
+ if c then for i=#c.Members,1,-1 do if c.Members[i]==p then table.remove(c.Members,i) end end; crewOf[p]=nil
+  if #c.Members==0 then crews[c.Id]=nil else if c.Leader==p then c.Leader=c.Members[1] end; for _,m in ipairs(c.Members) do m:SetAttribute("MTS_CrewCount",#c.Members) end end
+ end
+end)
+for _,p in ipairs(Players:GetPlayers()) do if not profiles[p] then setup(p) end end
+local function changeOutfit(p)
+ local ch=p.Character; if not ch then return end
+ local colors=ch:FindFirstChildOfClass("BodyColors") or Instance.new("BodyColors"); colors.Parent=ch
+ local choices={Color3.fromRGB(45,70,92),Color3.fromRGB(133,69,58),Color3.fromRGB(66,105,81),Color3.fromRGB(83,83,96)}
+ local i=(p:GetAttribute("MTS_OutfitIndex") or 0)%#choices+1; p:SetAttribute("MTS_OutfitIndex",i)
+ colors.TorsoColor3=choices[i]; colors.LeftLegColor3=choices[i]; colors.RightLegColor3=choices[i]
+ tell(p,"Outfit preset updated.")
+end
+local function leaveCrew(p)
+ local c=crewOf[p]; if not c then return end
+ for i=#c.Members,1,-1 do if c.Members[i]==p then table.remove(c.Members,i) end end
+ crewOf[p]=nil; p:SetAttribute("MTS_CrewId",0); p:SetAttribute("MTS_CrewName",""); p:SetAttribute("MTS_CrewCount",0)
+ if #c.Members==0 then crews[c.Id]=nil else if c.Leader==p then c.Leader=c.Members[1] end; for _,m in ipairs(c.Members) do m:SetAttribute("MTS_CrewCount",#c.Members) end end
+end
+action.OnServerEvent:Connect(function(p,kind,value)
+ local d=profiles[p]; if not d then return end
+ cooldowns[p]=cooldowns[p] or {}; local now=os.clock()
+ if cooldowns[p][kind] and now-cooldowns[p][kind]<0.2 then return end; cooldowns[p][kind]=now
+ if kind=="SpawnCar" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root and (root.Position-garage.Position).Magnitude<50 then spawnCar(p) else tell(p,"Use the Public Garage kiosk.") end
+ elseif kind=="StartJob" then if not (jobs[p] and jobs[p].Active) then jobs[p]={Active=true,Next=1,Progress=0}; p:SetAttribute("MTS_JobText","Courier route: visit blue checkpoints"); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_JobActive",true); tell(p,"Courier route started.") end
+ elseif kind=="Outfit" then changeOutfit(p)
+ elseif kind=="Snack" then if d.Cash>=50 then d.Cash-=50; d.Stamina=100; local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid"); if h then h.Health=math.min(h.MaxHealth,h.Health+15) end; publish(p,d); tell(p,"Cafe snack bought for $50.") else tell(p,"You need $50 for a snack.") end
+ elseif kind=="CreateCrew" then if crewOf[p] then tell(p,"Leave your current crew first.") else local c={Id=nextCrew,Name=p.DisplayName.."'s Crew",Leader=p,Members={p}}; nextCrew+=1; crews[c.Id]=c; crewOf[p]=c; p:SetAttribute("MTS_CrewId",c.Id); p:SetAttribute("MTS_CrewName",c.Name); p:SetAttribute("MTS_CrewCount",1); tell(p,"Crew created. Friends can join using your User ID.") end
+ elseif kind=="JoinCrew" then local target=Players:GetPlayerByUserId(tonumber(value) or -1); local c=target and crewOf[target]; if not c then tell(p,"That player is not in a crew.") elseif crewOf[p] then tell(p,"Leave your current crew first.") elseif #c.Members>=MAX_CREW then tell(p,"Crew is full.") else table.insert(c.Members,p); crewOf[p]=c; for _,m in ipairs(c.Members) do m:SetAttribute("MTS_CrewId",c.Id); m:SetAttribute("MTS_CrewName",c.Name); m:SetAttribute("MTS_CrewCount",#c.Members) end; tell(p,"Joined "..c.Name) end
+ elseif kind=="LeaveCrew" then leaveCrew(p); tell(p,"You left the crew.")
+ elseif kind=="WorldPing" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root then local marker=part(world,"CrewPing",Vector3.new(2,2,2),CFrame.new(root.Position+Vector3.new(0,4,0)),Color3.fromRGB(75,196,245),Enum.Material.Neon,true,false); marker.Shape=Enum.PartType.Ball; Debris:AddItem(marker,6) end
+ elseif kind=="Map" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root then local best,name=math.huge,"Central City"; for _,d0 in ipairs(districts) do local dist=(root.Position-d0.center).Magnitude; if dist<best then best,name=dist,d0.name end end; p:SetAttribute("MTS_District",name); tell(p,"Current district: "..name) end
+ end
+end)
+task.spawn(function() while true do task.wait(60); for p in pairs(profiles) do if p.Parent then save(p) end end end end)
+task.spawn(function() while world.Parent do Lighting.ClockTime=(Lighting.ClockTime+0.0025)%24; task.wait(1) end end)
+task.spawn(function()
+ local states={"Clear","Cloudy","Misty"}
+ while world.Parent do
+  local weather=states[rng:NextInteger(1,#states)]; Workspace:SetAttribute("MTS_Weather",weather)
+  if weather=="Clear" then Lighting.FogEnd=1500; Lighting.Brightness=2.2 elseif weather=="Cloudy" then Lighting.FogEnd=950; Lighting.Brightness=1.7 else Lighting.FogEnd=520; Lighting.Brightness=1.35 end
+  task.wait(90)
+ end
+end)
+game:BindToClose(function() for p in pairs(profiles) do save(p) end; task.wait(2) end)
+Workspace:SetAttribute("MTS_Creator","Mubashir")
+print("[MASTER THEFT SIM] Free city sandbox loaded. Created by Mubashir.")
+]]></ProtectedString></Properties></Item></Item></Item>
+<Item class="StarterPlayer" referent="RBX8"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX7"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX6"><Properties><string name="Name">MasterTheftSim.client.lua</string><bool name="Disabled">false</bool><ProtectedString name="Source"><![CDATA[-- MASTER THEFT SIM | client interface
+-- In-game credit: Created by Mubashir.
+local Players=game:GetService("Players")
+local UIS=game:GetService("UserInputService")
+local RS=game:GetService("ReplicatedStorage")
+local TweenService=game:GetService("TweenService")
+local player=Players.LocalPlayer
+local remote=RS:WaitForChild("MTS_Remotes")
+local action=remote:WaitForChild("Action")
+local notice=remote:WaitForChild("Notice")
+local humanoid
+local firstPerson,sprinting,crouching,phoneOpen=false,false,false,false
+local function setCamera()
+ if firstPerson then player.CameraMode=Enum.CameraMode.LockFirstPerson else player.CameraMode=Enum.CameraMode.Classic; player.CameraMinZoomDistance=6; player.CameraMaxZoomDistance=18 end
+end
+local function cameraToggle() firstPerson=not firstPerson; setCamera() end
+local function sprint(v) if sprinting==v then return end; sprinting=v; if v and crouching then crouching=false; action:FireServer("Crouch",false) end; action:FireServer("Sprint",v) end
+local function crouch(v) if crouching==v then return end; crouching=v; if v and sprinting then sprint(false) end; action:FireServer("Crouch",v) end
+local function bind(ch) humanoid=ch:WaitForChild("Humanoid"); setCamera() end
+if player.Character then bind(player.Character) end
+player.CharacterAdded:Connect(bind)
+
+local gui=Instance.new("ScreenGui"); gui.Name="MTS_HUD"; gui.ResetOnSpawn=false; gui.DisplayOrder=20; gui.Parent=player:WaitForChild("PlayerGui")
+local function round(p,r) local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,r or 11); c.Parent=p end
+local function panel(name,size,pos,anchor)
+ local f=Instance.new("Frame"); f.Name=name; f.Size=size; f.Position=pos; f.AnchorPoint=anchor or Vector2.zero; f.BackgroundColor3=Color3.fromRGB(12,20,29); f.BackgroundTransparency=0.15; f.BorderSizePixel=0; f.Parent=gui; round(f,14); local s=Instance.new("UIStroke"); s.Color=Color3.fromRGB(140,170,188); s.Transparency=0.72; s.Parent=f; return f
+end
+local function label(parent,text,size,pos,sz,color)
+ local l=Instance.new("TextLabel"); l.BackgroundTransparency=1; l.Text=text; l.Size=size; l.Position=pos; l.Font=Enum.Font.GothamSemibold; l.TextSize=sz or 13; l.TextColor3=color or Color3.fromRGB(240,244,247); l.TextXAlignment=Enum.TextXAlignment.Left; l.TextYAlignment=Enum.TextYAlignment.Center; l.Parent=parent; return l
+end
+local function button(parent,text,size,pos,callback)
+ local b=Instance.new("TextButton"); b.Text=text; b.Size=size; b.Position=pos; b.BackgroundColor3=Color3.fromRGB(31,58,76); b.BackgroundTransparency=0.08; b.TextColor3=Color3.fromRGB(250,250,250); b.Font=Enum.Font.GothamBold; b.TextSize=11; b.TextWrapped=true; b.BorderSizePixel=0; b.Parent=parent; round(b,10); b.Activated:Connect(callback); return b
+end
+local toast=label(gui,"",UDim2.fromOffset(430,28),UDim2.new(0.5,-215,1,-154),12,Color3.fromRGB(255,229,176)); toast.TextXAlignment=Enum.TextXAlignment.Center
+local function localNotice(s) toast.Text=tostring(s); task.delay(3,function() if toast.Text==tostring(s) then toast.Text="" end end) end
+notice.OnClientEvent:Connect(localNotice)
+local brand=panel("Brand",UDim2.fromOffset(282,66),UDim2.fromOffset(16,16))
+label(brand,"MASTER THEFT SIM",UDim2.new(1,-20,0,25),UDim2.fromOffset(12,5),16,Color3.fromRGB(246,238,220))
+label(brand,"FREE OPEN WORLD  •  CREATED BY MUBASHIR",UDim2.new(1,-20,0,18),UDim2.fromOffset(12,36),9,Color3.fromRGB(146,179,196))
+local wallet=panel("Wallet",UDim2.fromOffset(158,66),UDim2.new(1,-16,0,16),Vector2.new(1,0))
+label(wallet,"WALLET",UDim2.new(1,-16,0,15),UDim2.fromOffset(12,5),10,Color3.fromRGB(143,177,194))
+local cash=label(wallet,"$1,200",UDim2.new(1,-16,0,28),UDim2.fromOffset(12,25),20,Color3.fromRGB(132,227,169))
+local stats=panel("PlayerStats",UDim2.fromOffset(232,118),UDim2.new(0,16,1,-16),Vector2.new(0,1))
+local function makeBar(name,y,color)
+ label(stats,name,UDim2.fromOffset(67,18),UDim2.fromOffset(10,y),10,Color3.fromRGB(205,215,224))
+ local bg=Instance.new("Frame"); bg.Position=UDim2.fromOffset(78,y+3); bg.Size=UDim2.fromOffset(142,12); bg.BackgroundColor3=Color3.fromRGB(51,60,69); bg.BorderSizePixel=0; bg.Parent=stats; round(bg,8)
+ local fill=Instance.new("Frame"); fill.Size=UDim2.fromScale(1,1); fill.BackgroundColor3=color; fill.BorderSizePixel=0; fill.Parent=bg; round(fill,8); return fill
+end
+local health=makeBar("HEALTH",10,Color3.fromRGB(85,210,136))
+local stamina=makeBar("STAMINA",46,Color3.fromRGB(83,174,244))
+local armor=makeBar("ARMOR",82,Color3.fromRGB(185,197,218))
+local mission=panel("Mission",UDim2.fromOffset(330,68),UDim2.new(0.5,0,0,16),Vector2.new(0.5,0))
+label(mission,"CURRENT ACTIVITY",UDim2.new(1,-20,0,16),UDim2.fromOffset(12,5),10,Color3.fromRGB(143,179,197))
+local jobText=label(mission,"Visit City Services to start a job",UDim2.new(1,-20,0,37),UDim2.fromOffset(12,25),12,Color3.fromRGB(246,241,229)); jobText.TextWrapped=true
+local district=label(gui,"CENTRAL CITY",UDim2.fromOffset(210,22),UDim2.new(1,-228,1,-30),10,Color3.fromRGB(235,239,242)); district.TextXAlignment=Enum.TextXAlignment.Right
+
+local phone=panel("CityPhone",UDim2.fromOffset(320,408),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); phone.Visible=false
+label(phone,"CITY CONNECT",UDim2.new(1,-56,0,30),UDim2.fromOffset(15,10),18,Color3.fromRGB(245,237,219))
+label(phone,"City services • player tools • activities",UDim2.new(1,-30,0,18),UDim2.fromOffset(15,42),10,Color3.fromRGB(151,180,195))
+button(phone,"×",UDim2.fromOffset(32,30),UDim2.new(1,-43,0,10),function() phone.Visible=false; phoneOpen=false end)
+local crew=panel("CrewPanel",UDim2.fromOffset(320,220),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); crew.Visible=false
+label(crew,"MULTIPLAYER CREW",UDim2.new(1,-18,0,28),UDim2.fromOffset(14,10),15,Color3.fromRGB(246,237,220))
+local userId=Instance.new("TextBox"); userId.Size=UDim2.new(1,-28,0,38); userId.Position=UDim2.fromOffset(14,48); userId.PlaceholderText="Friend's Roblox User ID"; userId.Text=""; userId.ClearTextOnFocus=false; userId.Font=Enum.Font.Gotham; userId.TextSize=13; userId.TextColor3=Color3.new(1,1,1); userId.BackgroundColor3=Color3.fromRGB(38,51,63); userId.Parent=crew; round(userId,9)
+button(crew,"CREATE",UDim2.fromOffset(88,38),UDim2.fromOffset(14,104),function() action:FireServer("CreateCrew"); crew.Visible=false end)
+button(crew,"JOIN",UDim2.fromOffset(88,38),UDim2.fromOffset(116,104),function() local id=tonumber(userId.Text); if id and id>0 then action:FireServer("JoinCrew",id); crew.Visible=false else localNotice("Enter a numeric User ID.") end end)
+button(crew,"LEAVE",UDim2.fromOffset(88,38),UDim2.fromOffset(218,104),function() action:FireServer("LeaveCrew"); crew.Visible=false end)
+button(crew,"CLOSE",UDim2.new(1,-28,0,32),UDim2.fromOffset(14,160),function() crew.Visible=false end)
+local apps={
+ {"CITY MAP","Find your district",function() action:FireServer("Map") end},
+ {"CITY JOBS","Start courier route",function() action:FireServer("StartJob") end},
+ {"GARAGE","Request your car",function() action:FireServer("SpawnCar") end},
+ {"STYLE STUDIO","Change outfit",function() action:FireServer("Outfit") end},
+ {"CITY CAFE","Snack • $50",function() action:FireServer("Snack") end},
+ {"CREW","Create / join / leave",function() crew.Visible=true end},
+ {"CAMERA","First / third person",function() firstPerson=not firstPerson; setCamera() end},
+ {"CITY PING","Mark your location",function() action:FireServer("WorldPing") end}
+}
+for i,a in ipairs(apps) do local col=(i-1)%2; local row=math.floor((i-1)/2); button(phone,a[1].."\n"..a[2],UDim2.fromOffset(138,68),UDim2.fromOffset(14+col*150,78+row*77),a[3]) end
+
+local touch=Instance.new("Frame"); touch.Name="TouchControls"; touch.BackgroundTransparency=1; touch.Size=UDim2.fromOffset(214,150); touch.Position=UDim2.new(1,-14,1,-174); touch.AnchorPoint=Vector2.new(1,0); touch.Visible=UIS.TouchEnabled; touch.Parent=gui
+button(touch,"SPRINT",UDim2.fromOffset(98,42),UDim2.fromOffset(0,0),function() sprint(not sprinting) end)
+button(touch,"CROUCH",UDim2.fromOffset(98,42),UDim2.fromOffset(110,0),function() crouch(not crouching) end)
+button(touch,"CAMERA",UDim2.fromOffset(98,42),UDim2.fromOffset(0,50),cameraToggle)
+button(touch,"PHONE",UDim2.fromOffset(98,42),UDim2.fromOffset(110,50),function() phoneOpen=not phoneOpen; phone.Visible=phoneOpen end)
+button(touch,"PING",UDim2.fromOffset(98,42),UDim2.fromOffset(55,100),function() action:FireServer("WorldPing") end)
+
+local function fill(bar,val) TweenService:Create(bar,TweenInfo.new(0.14),{Size=UDim2.new(math.clamp((tonumber(val) or 0)/100,0,1),0,1,0)}):Play() end
+local function refresh()
+ fill(health,humanoid and humanoid.Health or player:GetAttribute("MTS_Health") or 100)
+ fill(stamina,player:GetAttribute("MTS_Stamina") or 100); fill(armor,player:GetAttribute("MTS_Armor") or 100)
+ cash.Text="$"..tostring(player:GetAttribute("MTS_Cash") or 1200)
+ jobText.Text=player:GetAttribute("MTS_JobText") or "Visit City Services to start a job"
+ district.Text=string.upper(player:GetAttribute("MTS_District") or "CITY")
+end
+for _,a in ipairs({"MTS_Cash","MTS_Level","MTS_Stamina","MTS_Armor","MTS_Health","MTS_JobText","MTS_District","MTS_CrewName"}) do player:GetAttributeChangedSignal(a):Connect(refresh) end
+task.spawn(function() while gui.Parent do refresh(); task.wait(0.25) end end)
+UserInputService.InputBegan:Connect(function(input,processed)
+ if processed then return end
+ local k=input.KeyCode
+ if k==Enum.KeyCode.LeftShift or k==Enum.KeyCode.RightShift then sprint(true)
+ elseif k==Enum.KeyCode.C or k==Enum.KeyCode.ButtonB then crouch(not crouching)
+ elseif k==Enum.KeyCode.V or k==Enum.KeyCode.ButtonY then cameraToggle()
+ elseif k==Enum.KeyCode.M or k==Enum.KeyCode.ButtonSelect then phoneOpen=not phoneOpen; phone.Visible=phoneOpen
+ elseif k==Enum.KeyCode.G or k==Enum.KeyCode.DPadUp then action:FireServer("WorldPing")
+ elseif k==Enum.KeyCode.K or k==Enum.KeyCode.DPadDown then crew.Visible=not crew.Visible
+ elseif k==Enum.KeyCode.J then action:FireServer("StartJob")
+ elseif k==Enum.KeyCode.E or k==Enum.KeyCode.ButtonX then action:FireServer("SpawnCar") end
+end)
+UserInputService.InputEnded:Connect(function(input) if input.KeyCode==Enum.KeyCode.LeftShift or input.KeyCode==Enum.KeyCode.RightShift then sprint(false) end end)
+print("[MTS] City phone, HUD and cross-platform controls ready.")
+]]></ProtectedString></Properties></Item></Item></Item>
+</roblox>
