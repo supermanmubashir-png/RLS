@@ -36,6 +36,7 @@ if not storeOK then
     warn("[MTS] DataStore unavailable; session-only progress enabled: "..tostring(storeError))
 end
 local profiles, jobs, vehicles, crews, crewOf, cooldowns = {},{},{},{},{},{}
+local storyProgress={}
 local nextCrew=1
 local function tell(p,msg) if p and p.Parent then notice:FireClient(p,tostring(msg)) end end
 local function folder(parent,name) local f=Instance.new("Folder"); f.Name=name; f.Parent=parent; return f end
@@ -348,7 +349,6 @@ local function leaveCrew(p)
 end
 
 -- MTS_STORY_CHAPTER_1: Jack's original opening chapter.
-local storyProgress={}
 local storyPoints={
  {name="City Welcome",pos=Vector3.new(0,2,43),hint="Meet the city guide at the welcome plaza."},
  {name="Downtown Lookout",pos=Vector3.new(-145,2,-140),hint="Visit the Downtown lookout."},
