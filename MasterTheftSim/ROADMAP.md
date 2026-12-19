@@ -6,11 +6,11 @@ Implemented in this repository folder:
 - [x] Shared multiplayer session
 - [x] Server-side player cash / level / stamina profile
 - [x] Basic persistence wrapper
-- [x] Personal garage vehicle prototype
+- [x] Six original vehicle classes with enterable driver seats\n- [x] Garage showroom, server-validated vehicle purchases and saved ownership
 - [x] Shared courier activity with per-player progress
 - [x] Property purchase prototype
 - [x] Four-player crew grouping and world pings
-- [x] HUD, touch actions, controller input hooks
+- [x] HUD, touch actions, controller input hooks\n- [x] Functional Style Studio, Cafe and City Directory panels\n- [x] Temporary GPS beacons for four existing districts
 - [x] Free-to-play project setup
 
 ## City expansion and visual-quality milestone\n- [x] Add a procedural facade detail pass: window bays, metal sills, floor bands, corner trims, entrance awnings and rooftop equipment.\n- [x] Add Downtown Financial Tower and Meridian Hotel landmarks.\n- [x] Add Central Park fountain and planted green space.\n- [x] Add crosswalk stripes and parking-bay markings.\n- [x] Add four-gate City Circuit time trial with server-validated progress and reward.\n- [ ] Replace procedural blockout landmarks with detailed original meshes and PBR materials.\n\n## Story milestone — Chapter 1 foundation\n- [x] Add Jack’s original opening chapter, “Jack’s First Day.”\n- [x] Add three server-validated story check-ins.\n- [x] Add chapter objective text to the compact HUD and phone entry.\n- [x] Award the chapter completion reward on the server.\n- [ ] Add dialogue scenes, character animation, branching choices and later chapters.\n\n## Milestone 2 — city quality
@@ -101,10 +101,10 @@ This is the requested content catalogue for an original open-world game. Counts 
 - Submarines 3; cargo ships 5; ferries 4; rescue boats 4.
 
 ### Required vehicle functionality
-- [x] First owner-only personal car with an explicit enter prompt and usable VehicleSeat.
-- [ ] Enter / exit interaction and tuned controls for every supported vehicle class.
+- [x] Six generated classes: compact, sports car, SUV, van, pickup and motorcycle.\n- [x] Owner-only entry prompts and driver-seat interaction for the generated classes.\n- [x] Garage showroom, server-checked purchases and saved vehicle ownership.
+- [ ] Advanced suspension, realistic wheel constraints, seat animations and per-class handling QA.
 - [ ] Distinct original models, interiors, seats, dashboards, lights and animations.
-- [ ] Vehicle ownership, saving, garage storage, dealership and selection.
+- [x] Vehicle ownership, saving, garage showroom and selection for the six starter classes.\n- [ ] Garage storage slots, dealerships across the map and saved customization.
 - [ ] Customization, paint, upgrades, repair and balanced vehicle damage.
 - [ ] NPC-driven traffic, road behavior and emergency fleets.
 - [ ] Working aircraft and watercraft controls and handling.
