@@ -105,3 +105,16 @@ This is a substantial starter foundation, **not a finished GTA IV/VI-scale game*
 ## Free-to-play promise
 
 This code contains no paid-access gate or mandatory purchase. Keep the Roblox experience public and free to join. Do not add paid access, paid game passes or required paid assets unless the owner later explicitly changes this project decision.
+
+
+## Open-world production target
+
+The long-term MTS content target is the complete original open-world catalogue in ROADMAP.md: 692 planned vehicles across cars, two-wheelers, commercial, emergency, aircraft and watercraft; 15 geographical regions; 312 stated character slots; enterable buildings and interiors; shops and services; wildlife; activities; police and emergency AI; economy and properties; story and side missions; weather; and multiplayer. These are production targets, not content already present in this build.
+
+### Vehicle interaction update
+
+The personal garage car now has an explicit **Enter vehicle** proximity interaction. The owner approaches the car and activates the prompt to sit in its VehicleSeat; Roblox provides the native keyboard, controller and touch vehicle input. Jumping exits the seat. This is the first usable enter/exit interaction, not the completed vehicle catalogue or a finished realistic driving model.
+
+### Visual target
+
+MTS aims for an original open-world presentation with GTA V as a broad quality ambition and Roblox FRONTLINES as a visual reference. It must use original MTS characters, locations, vehicle designs, missions, audio and assets. Exact GTA V replication or 1:1 visual parity is not promised. The current place still needs custom high-detail 3D assets, furnished interiors, polished vehicle models, character animation, mission content, sound, optimization and extensive QA.
