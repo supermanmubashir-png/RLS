@@ -579,7 +579,7 @@ action.OnServerEvent:Connect(function(p,kind,value)
  if kind=="StartStory" then
   if storyProgress[p] then tell(p,"Jack’s chapter is already active.") else storyProgress[p]={Next=1}; p:SetAttribute("MTS_StoryActive",true); p:SetAttribute("MTS_StoryText",storyPoints[1].hint); tell(p,"Story started: Jack’s First Day. Follow the gold check-in markers.") end
  elseif kind=="SpawnCar" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root and (root.Position-garage.Position).Magnitude<50 then spawnCar(p) else tell(p,"Use the Public Garage kiosk.") end
- elseif kind=="StartJob" then if not (jobs[p] and jobs[p].Active) then jobs[p]={Active=true,Next=1,Progress=0}; p:SetAttribute("MTS_JobText","Courier route: visit blue checkpoints"); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_JobActive",true); tell(p,"Courier route started.") end
+ elseif kind=="StartJob" then if not (jobs[p] and jobs[p].Active) and not sideActivityProgress[p] then jobs[p]={Active=true,Next=1,Progress=0}; p:SetAttribute("MTS_JobText","Courier route: visit blue checkpoints"); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_JobActive",true); tell(p,"Courier route started.") else tell(p,"Finish your current activity before starting another.") end
  elseif kind=="PaintVehicle" then
   local palette={blue=Color3.fromRGB(42,111,190),red=Color3.fromRGB(190,49,47),gold=Color3.fromRGB(207,158,57),black=Color3.fromRGB(31,35,42),white=Color3.fromRGB(225,228,222)}
   local paintKey=type(value)=="string" and value or ""; local color=palette[paintKey]; local car=vehicles[p]
@@ -620,7 +620,9 @@ action.OnServerEvent:Connect(function(p,kind,value)
   local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
   local key=type(value)=="string" and value or "compact"; local spec=vehicleCatalog[key]
   if not spec then return end
-  if not root or (root.Position-garage.Position).Magnitude>50 then tell(p,"Visit the Public Garage kiosk to buy or spawn vehicles."); return end
+  local atPublicGarage=root and (root.Position-garage.Position).Magnitude<=50
+  local atAutoCustoms=root and (root.Position-Vector3.new(245,0,245)).Magnitude<=38
+  if not atPublicGarage and not atAutoCustoms then tell(p,"Visit the Public Garage or Auto Customs showroom to buy or spawn vehicles."); return end
   if d.Vehicles[key]~=true then
    if d.Cash<spec.Price then tell(p,"Not enough cash. "..spec.Name.." costs $"..spec.Price.."."); return end
    d.Cash-=spec.Price; d.Vehicles[key]=true; publish(p,d); tell(p,spec.Name.." purchased and saved to your garage.")
