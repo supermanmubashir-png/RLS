@@ -66,3 +66,117 @@ Implemented in this repository folder:
 
 The target is an original, polished open-world sandbox with a comparable *breadth of systems* to classic large open-world games over time. It is not realistic to promise GTA IV/VI fidelity, map scale, story length or production quality from a single code generation. Art, animation, sound, content and QA are major parts of that work.
 \n\n## FRONTLINES visual target\nThe goal is to approach Roblox FRONTLINES' visual quality as closely as Roblox and target devices permit. Version 1.2.1 adds lighting and post-processing foundations only. High-detail custom meshes, PBR texture sets, foliage, character and vehicle art, animation, interiors and device profiling remain required. Exact visual parity is not claimed.\n
+
+# Complete Open-World Game Master List — MTS production target
+
+This is the requested content catalogue for an original open-world game. Counts below are planned targets, not assets or features already implemented.
+
+## 1. Vehicles — 692 planned
+
+### Cars — 350
+- Supercars 30; hypercars 15; sports cars 35; muscle cars 20; classic cars 20.
+- Luxury sedans 20; regular sedans 20; SUVs 30; off-road vehicles 20; pickup trucks 15.
+- Coupes 15; hatchbacks 15; convertibles 15; electric cars 15; vans 15.
+- Limousines 5; taxis 5; racing cars 15.
+
+### Two-wheelers — 100
+- Sport motorcycles 20; superbikes 15; cruisers 10; dirt bikes 10; touring motorcycles 10.
+- Scooters 10; electric motorcycles 10; BMX bicycles 5; mountain bicycles 5; road bicycles 5.
+
+### Commercial — 86
+- Heavy trucks 15; cargo trucks 10; delivery vans 10; buses 10; school buses 3.
+- Garbage trucks 5; tow trucks 5; cement mixers 3; construction vehicles 10.
+- Agricultural tractors 5; trailers 10.
+
+### Emergency — 37
+- Police sedans 8; police SUVs 5; police motorcycles 4; police vans 3.
+- Ambulances 4; fire engines 5; fire rescue vehicles 3; coast guard vehicles 3; rescue helicopters 2.
+
+### Aircraft — 67
+- Private jets 10; passenger aircraft 8; cargo aircraft 6; fighter aircraft 8.
+- Propeller aircraft 10; seaplanes 5; helicopters 15; military helicopters 5.
+
+### Water vehicles — 52
+- Speedboats 10; luxury yachts 8; fishing boats 8; sailboats 5; jet skis 5.
+- Submarines 3; cargo ships 5; ferries 4; rescue boats 4.
+
+### Required vehicle functionality
+- [x] First owner-only personal car with an explicit enter prompt and usable VehicleSeat.
+- [ ] Enter / exit interaction and tuned controls for every supported vehicle class.
+- [ ] Distinct original models, interiors, seats, dashboards, lights and animations.
+- [ ] Vehicle ownership, saving, garage storage, dealership and selection.
+- [ ] Customization, paint, upgrades, repair and balanced vehicle damage.
+- [ ] NPC-driven traffic, road behavior and emergency fleets.
+- [ ] Working aircraft and watercraft controls and handling.
+- [ ] PC, mobile and controller input testing.
+
+## 2. Characters — stated target 312 slots
+- Main protagonists 2; supporting characters 20; family 15; friends 20.
+- Police characters 20; criminal characters 30; business owners 20; shopkeepers 15.
+- Medical staff 10; emergency workers 10; random pedestrians 100; special NPCs 30.
+- Customizable lead character Jack; original cast, dialogue, expressions, animation and voice direction.
+- NPC schedules, conversations, reactions, services and world routines.
+
+## 3. World map — 15 regions
+1. Downtown
+2. Financial District
+3. Luxury District
+4. Residential District
+5. Industrial District
+6. Airport District
+7. Harbour District
+8. Beach City
+9. Tourist Island
+10. Countryside
+11. Mountain Region
+12. Forest Region
+13. Desert Region
+14. Agricultural Region
+15. Small Coastal Town
+
+## 4. Buildings and interiors — planned counts
+- Houses 40; apartments 30; luxury mansions 15; hotels 15.
+- Shopping malls 8; supermarkets 15; restaurants 30; cafes 15.
+- Hospitals 8; police stations 10; fire stations 8; airports 3.
+- Banks 10; offices 20; schools 10; universities 5.
+- Factories 15; warehouses 15; garages 20; nightlife venues 15.
+- Interior target: enterable, furnished and interactive locations, not empty shells.
+
+## 5. Shops and services
+Clothing stores, supermarkets, electronics, furniture, jewellery, dealerships, repair shops, customization shops, petrol stations, restaurants, fast-food outlets, coffee shops, barber shops, tattoo studios, pharmacies, hospitals, banks, hotels, gyms, cinemas, nightclubs, sporting goods stores and convenience stores.
+
+## 6. Equipment categories
+Pistols, shotguns, rifles, precision weapons, non-lethal equipment, melee equipment, protective equipment, medical supplies, communication devices and utility gadgets. Keep implementation fictional and game-focused.
+
+## 7. Animals and wildlife
+- Pets: dogs and cats.
+- Farm: cows, pigs, sheep, goats and chickens.
+- Forest: deer, bears, foxes and rabbits.
+- Predators: wolves, mountain lions and crocodiles.
+- Birds: eagles, hawks, pigeons and seagulls.
+- Marine: dolphins, sharks, whales and turtles.
+- Small wildlife: rats, squirrels, frogs and snakes.
+
+## 8. Activities and gameplay
+Driving, racing, off-road exploration, swimming, boating, flying, parachuting, golf, tennis, bowling, fishing, wildlife activities, cycling, gym activities, photography, shopping, property management, business management, taxi driving, delivery jobs, vehicle repair, story missions, side missions and random world events.
+
+## 9. Core systems
+Driving and vehicle upgrades; traffic signals and AI drivers; NPC routines and reactions; wanted levels, patrols and investigations; cash, banking and purchases; buying, renting and decorating properties; rain, fog and storms; day/night; character appearance and skills; GPS and navigation; story, side missions and activities; multiplayer and co-op.
+
+## 10. Additional content targets
+100+ original clothing designs; 50+ hairstyles; 30+ tattoos; 50+ vehicle modifications; 20+ weather variations; 30+ original radio stations or playlists; 100+ collectibles; 50+ random events; 50+ original side missions; multiple original story chapters.
+
+## Production and visual quality gates
+- [ ] Replace the procedural blockout with custom, high-detail original environment assets.
+- [ ] Build all 15 regions with distinct architecture, landmarks, roads and natural environments.
+- [ ] Deliver finished interiors and interactive shops/services.
+- [ ] Build and tune the vehicle catalogue as usable gameplay content.
+- [ ] Complete the original cast, animation, dialogue, missions and audio.
+- [ ] Implement the listed world systems with server-side validation and persistence.
+- [ ] Create original high-quality materials, lighting, foliage, effects and sound.
+- [ ] Profile and test PC, mobile and controller performance.
+- [ ] Complete multiplayer, exploit, save-data and regression testing before release.
+
+## Visual identity and honest scope
+
+GTA V is the broad visual and open-world ambition; Roblox FRONTLINES is a Roblox-specific visual reference. MTS must remain an original game with its own identity rather than copying GTA V's protected characters, map, missions, branding, vehicle designs, music or assets. Exact 1:1 GTA V fidelity cannot be guaranteed. A lighting preset or procedural Parts pass does not satisfy this target; custom art, animation, audio, content production and device testing are essential.
