@@ -387,13 +387,15 @@ local function spawnCar(p,key)
  local ch=p.Character; local root=ch and ch:FindFirstChild("HumanoidRootPart")
  if not spec or not d or not root then return end
  if d.Vehicles[key]~=true then tell(p,"Vehicle locked. Purchase it from the garage."); return end
+ local paintPalette={blue=Color3.fromRGB(42,111,190),red=Color3.fromRGB(190,49,47),gold=Color3.fromRGB(207,158,57),black=Color3.fromRGB(31,35,42),white=Color3.fromRGB(225,228,222)}
+ local bodyColor=(d.Paints and paintPalette[d.Paints[key]]) or spec.Color
  if vehicles[p] and vehicles[p].Parent then vehicles[p]:Destroy() end
  local car=Instance.new("Model"); car.Name="MTS_"..key.."_"..p.UserId; car.Parent=world
  car:SetAttribute("OwnerUserId",p.UserId); car:SetAttribute("VehicleKey",key)
- local chassis=part(car,"Chassis",Vector3.new(spec.W,spec.H,spec.L),root.CFrame*CFrame.new(14,2,-23),spec.Color,Enum.Material.Metal,false,true)
+ local chassis=part(car,"Chassis",Vector3.new(spec.W,spec.H,spec.L),root.CFrame*CFrame.new(14,2,-23),bodyColor,Enum.Material.Metal,false,true)
  car.PrimaryPart=chassis; chassis.CustomPhysicalProperties=PhysicalProperties.new(1.3,0.45,0.08,1,1)
  if spec.Style=="bike" then
-  vehiclePart(car,chassis,"FuelTank",Vector3.new(2.2,1.1,2.7),CFrame.new(0,0.9,-0.3),spec.Color,Enum.Material.Metal)
+  vehiclePart(car,chassis,"FuelTank",Vector3.new(2.2,1.1,2.7),CFrame.new(0,0.9,-0.3),bodyColor,Enum.Material.Metal)
   vehiclePart(car,chassis,"FrontFork",Vector3.new(0.22,2.7,0.22),CFrame.new(0,0.15,-2.55),Color3.fromRGB(168,177,184),Enum.Material.Metal)
   vehiclePart(car,chassis,"Handlebar",Vector3.new(3.1,0.22,0.22),CFrame.new(0,1.25,-2.15),Color3.fromRGB(35,40,45),Enum.Material.Metal)
   vehiclePart(car,chassis,"BikeSeat",Vector3.new(1.55,0.55,2.3),CFrame.new(0,1.15,1.15),Color3.fromRGB(27,29,33),Enum.Material.Leather)
@@ -402,12 +404,12 @@ local function spawnCar(p,key)
   local cabL=spec.Style=="van" and 9.5 or (spec.Style=="suv" and 7.4 or 5.9)
   local cab=vehiclePart(car,chassis,"Cabin",Vector3.new(spec.W-1.25,cabH,cabL),CFrame.new(0,spec.H/2+cabH/2-0.12,spec.Style=="pickup" and -0.35 or -0.25),Color3.fromRGB(38,53,67),Enum.Material.Glass,0.25)
   cab.Reflectance=0.08
-  vehiclePart(car,chassis,"Hood",Vector3.new(spec.W-1.4,0.52,3.1),CFrame.new(0,spec.H/2+0.15,-spec.L/2+1.75),spec.Color,Enum.Material.Metal)
+  vehiclePart(car,chassis,"Hood",Vector3.new(spec.W-1.4,0.52,3.1),CFrame.new(0,spec.H/2+0.15,-spec.L/2+1.75),bodyColor,Enum.Material.Metal)
   vehiclePart(car,chassis,"FrontBumper",Vector3.new(spec.W+0.2,0.55,0.5),CFrame.new(0,-0.18,-spec.L/2-0.16),Color3.fromRGB(45,50,55),Enum.Material.Metal)
   vehiclePart(car,chassis,"RearBumper",Vector3.new(spec.W+0.2,0.55,0.5),CFrame.new(0,-0.18,spec.L/2+0.16),Color3.fromRGB(45,50,55),Enum.Material.Metal)
   if spec.Style=="pickup" then
    vehiclePart(car,chassis,"CargoBed",Vector3.new(spec.W-1.6,0.55,4.1),CFrame.new(0,spec.H/2+0.38,spec.L/2-2.6),Color3.fromRGB(65,70,74),Enum.Material.Metal)
-   for _,x in ipairs({-spec.W/2+0.55,spec.W/2-0.55}) do vehiclePart(car,chassis,"BedRail",Vector3.new(0.28,0.8,4.3),CFrame.new(x,spec.H/2+0.72,spec.L/2-2.6),spec.Color,Enum.Material.Metal) end
+   for _,x in ipairs({-spec.W/2+0.55,spec.W/2-0.55}) do vehiclePart(car,chassis,"BedRail",Vector3.new(0.28,0.8,4.3),CFrame.new(x,spec.H/2+0.72,spec.L/2-2.6),bodyColor,Enum.Material.Metal) end
   end
  end
  local wheels=spec.Style=="bike" and {{0,-0.18,-2.55},{0,-0.18,2.55}} or {{-spec.W/2+0.2,-0.3,-spec.L/2+2.5},{spec.W/2-0.2,-0.3,-spec.L/2+2.5},{-spec.W/2+0.2,-0.3,spec.L/2-2.5},{spec.W/2-0.2,-0.3,spec.L/2-2.5}}
@@ -497,13 +499,13 @@ end
 local function save(p)
  local d=profiles[p]; if not d then return end
  if not STORE then return end
- local ok,err=pcall(function() STORE:UpdateAsync("u_"..p.UserId,function() return {Cash=d.Cash,Level=d.Level,Owned=d.Owned,Tokens=d.Tokens,Vehicles=d.Vehicles} end) end)
+ local ok,err=pcall(function() STORE:UpdateAsync("u_"..p.UserId,function() return {Cash=d.Cash,Level=d.Level,Owned=d.Owned,Tokens=d.Tokens,Vehicles=d.Vehicles,Paints=d.Paints} end) end)
  if not ok then warn("[MTS] Data save issue: "..tostring(err)) end
 end
 local function setup(p)
- local d={Cash=STARTING_CASH,Level=1,Stamina=100,Armor=100,Health=100,Owned={},Tokens={},Vehicles={compact=true}}
+ local d={Cash=STARTING_CASH,Level=1,Stamina=100,Armor=100,Health=100,Owned={},Tokens={},Vehicles={compact=true},Paints={}}
  local ok,data=pcall(function() if not STORE then return nil end; return STORE:GetAsync("u_"..p.UserId) end)
- if ok and type(data)=="table" then d.Cash=math.max(0,tonumber(data.Cash) or STARTING_CASH); d.Level=math.max(1,tonumber(data.Level) or 1); if type(data.Owned)=="table" then d.Owned=data.Owned end; if type(data.Tokens)=="table" then d.Tokens=data.Tokens end; if type(data.Vehicles)=="table" then d.Vehicles=data.Vehicles end; d.Vehicles.compact=true end
+ if ok and type(data)=="table" then d.Cash=math.max(0,tonumber(data.Cash) or STARTING_CASH); d.Level=math.max(1,tonumber(data.Level) or 1); if type(data.Owned)=="table" then d.Owned=data.Owned end; if type(data.Tokens)=="table" then d.Tokens=data.Tokens end; if type(data.Vehicles)=="table" then d.Vehicles=data.Vehicles end; if type(data.Paints)=="table" then d.Paints=data.Paints end; d.Vehicles.compact=true end
  profiles[p]=d
  local ls=Instance.new("Folder"); ls.Name="leaderstats"; ls.Parent=p
  local cash=Instance.new("IntValue"); cash.Name="Cash"; cash.Value=d.Cash; cash.Parent=ls
@@ -578,6 +580,17 @@ action.OnServerEvent:Connect(function(p,kind,value)
   if storyProgress[p] then tell(p,"Jack’s chapter is already active.") else storyProgress[p]={Next=1}; p:SetAttribute("MTS_StoryActive",true); p:SetAttribute("MTS_StoryText",storyPoints[1].hint); tell(p,"Story started: Jack’s First Day. Follow the gold check-in markers.") end
  elseif kind=="SpawnCar" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root and (root.Position-garage.Position).Magnitude<50 then spawnCar(p) else tell(p,"Use the Public Garage kiosk.") end
  elseif kind=="StartJob" then if not (jobs[p] and jobs[p].Active) then jobs[p]={Active=true,Next=1,Progress=0}; p:SetAttribute("MTS_JobText","Courier route: visit blue checkpoints"); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_JobActive",true); tell(p,"Courier route started.") end
+ elseif kind=="PaintVehicle" then
+  local palette={blue=Color3.fromRGB(42,111,190),red=Color3.fromRGB(190,49,47),gold=Color3.fromRGB(207,158,57),black=Color3.fromRGB(31,35,42),white=Color3.fromRGB(225,228,222)}
+  local paintKey=type(value)=="string" and value or ""; local color=palette[paintKey]; local car=vehicles[p]
+  local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+  if not color or not car or not car.Parent or not car.PrimaryPart or not root or (root.Position-car.PrimaryPart.Position).Magnitude>40 then tell(p,"Bring your active vehicle close to you before customizing it."); return end
+  if d.Cash<250 then tell(p,"Vehicle paint costs $250."); return end
+  d.Cash-=250; d.Paints=d.Paints or {}; local key=car:GetAttribute("VehicleKey"); d.Paints[key]=paintKey
+  for _,obj in ipairs(car:GetDescendants()) do
+   if obj:IsA("BasePart") and (obj.Name=="Chassis" or obj.Name=="Hood" or obj.Name=="CargoBed" or obj.Name=="BedRail" or obj.Name=="FuelTank") then obj.Color=color end
+  end
+  publish(p,d); tell(p,"Vehicle paint applied for $250.")
  elseif kind=="StartActivity" then
   local key=type(value)=="string" and value or ""; local activity=activityRoutes[key]
   local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
@@ -715,6 +728,16 @@ local function refreshGarage()
 end
 for _,item in ipairs(vehicleOptions) do player:GetAttributeChangedSignal("MTS_VehicleOwned_"..item.key):Connect(refreshGarage) end
 refreshGarage()
+local paintPanel=panel("VehiclePaint",UDim2.fromOffset(320,238),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); paintPanel.Visible=false
+label(paintPanel,"VEHICLE PAINT",UDim2.new(1,-50,0,28),UDim2.fromOffset(14,10),16,Color3.fromRGB(246,238,220))
+label(paintPanel,"Choose a finish for your active vehicle. $250",UDim2.new(1,-26,0,22),UDim2.fromOffset(14,40),10,Color3.fromRGB(153,181,196))
+button(paintPanel,"BLUE",UDim2.fromOffset(138,42),UDim2.fromOffset(14,76),function() action:FireServer("PaintVehicle","blue"); paintPanel.Visible=false end)
+button(paintPanel,"RED",UDim2.fromOffset(138,42),UDim2.fromOffset(168,76),function() action:FireServer("PaintVehicle","red"); paintPanel.Visible=false end)
+button(paintPanel,"GOLD",UDim2.fromOffset(138,42),UDim2.fromOffset(14,126),function() action:FireServer("PaintVehicle","gold"); paintPanel.Visible=false end)
+button(paintPanel,"BLACK",UDim2.fromOffset(138,42),UDim2.fromOffset(168,126),function() action:FireServer("PaintVehicle","black"); paintPanel.Visible=false end)
+button(paintPanel,"WHITE",UDim2.fromOffset(138,32),UDim2.fromOffset(14,176),function() action:FireServer("PaintVehicle","white"); paintPanel.Visible=false end)
+button(paintPanel,"CLOSE",UDim2.fromOffset(138,32),UDim2.fromOffset(168,176),function() paintPanel.Visible=false end)
+button(garagePanel,"CUSTOMIZE ACTIVE VEHICLE  •  $250",UDim2.fromOffset(314,28),UDim2.fromOffset(15,364),function() paintPanel.Visible=true end)
 local stylePanel=panel("StyleStudio",UDim2.fromOffset(320,190),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); stylePanel.Visible=false
 label(stylePanel,"STYLE STUDIO",UDim2.new(1,-50,0,28),UDim2.fromOffset(14,12),16,Color3.fromRGB(246,238,220))
 label(stylePanel,"Cycle through original outfit colour presets.",UDim2.new(1,-26,0,34),UDim2.fromOffset(14,46),10,Color3.fromRGB(155,181,196))
@@ -733,7 +756,7 @@ local districtOptions={{"DOWNTOWN","DOWNTOWN"},{"RESIDENTIAL","RESIDENTIAL"},{"L
 for i,item in ipairs(districtOptions) do button(mapPanel,item[2],UDim2.new(1,-28,0,46),UDim2.fromOffset(14,80+(i-1)*54),function() action:FireServer("Waypoint",item[1]); mapPanel.Visible=false end) end
 button(mapPanel,"CLOSE",UDim2.new(1,-28,0,30),UDim2.fromOffset(14,302),function() mapPanel.Visible=false end)
 action.OnClientEvent:Connect(function(kind)
- if kind=="AutoOffer" then garagePanel.Visible=true; stylePanel.Visible=false; cafePanel.Visible=false; mapPanel.Visible=false
+ if kind=="AutoOffer" then garagePanel.Visible=true; paintPanel.Visible=false; stylePanel.Visible=false; cafePanel.Visible=false; mapPanel.Visible=false
  elseif kind=="OpenStyle" then stylePanel.Visible=true; garagePanel.Visible=false; cafePanel.Visible=false; mapPanel.Visible=false
  elseif kind=="CafeOffer" then cafePanel.Visible=true; garagePanel.Visible=false; stylePanel.Visible=false; mapPanel.Visible=false
  elseif kind=="MapOffer" then mapPanel.Visible=true; garagePanel.Visible=false; stylePanel.Visible=false; cafePanel.Visible=false; activitiesPanel.Visible=false
