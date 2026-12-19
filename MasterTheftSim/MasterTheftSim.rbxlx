@@ -294,11 +294,38 @@ for i,pos in ipairs(route) do
  end)
 end
 jobPrompt.Triggered:Connect(function(p)
- if jobs[p] and jobs[p].Active then tell(p,"Finish your current route first."); return end
- jobs[p]={Active=true,Next=1,Progress=0}
- p:SetAttribute("MTS_JobActive",true); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_JobText","City route: visit the blue checkpoints")
- tell(p,"New city route started.")
+ action:FireClient(p,"OpenJobs")
 end)
+-- MTS_CITY_ACTIVITIES_1_4: original non-combat activities with server-validated checkpoints.
+local sideActivityProgress={}
+local activityRoutes={
+ parkTour={Name="Central Park Photo Tour",Reward=850,Points={Vector3.new(-45,2,165),Vector3.new(45,2,165),Vector3.new(45,2,245),Vector3.new(-45,2,245)}},
+ residentialDrop={Name="Residential Parcel Run",Reward=700,Points={Vector3.new(150,2,-280),Vector3.new(260,2,-280),Vector3.new(260,2,-170),Vector3.new(150,2,-170)}},
+ downtownSurvey={Name="Downtown Landmark Survey",Reward=1000,Points={Vector3.new(-260,2,-280),Vector3.new(-160,2,-280),Vector3.new(-160,2,-170),Vector3.new(-260,2,-170)}}
+}
+for key,activity in pairs(activityRoutes) do
+ local activityFolder=folder(interact,"Activity_"..key)
+ for i,pos in ipairs(activity.Points) do
+  local marker=part(activityFolder,"Activity_"..key.."_"..i,Vector3.new(7,0.8,7),CFrame.new(pos),Color3.fromRGB(81,193,220),Enum.Material.Neon,true,false)
+  marker.Transparency=0.3
+  local glow=Instance.new("PointLight"); glow.Color=marker.Color; glow.Brightness=0.55; glow.Range=13; glow.Parent=marker
+  prompt(marker,"Check in",activity.Name.." "..i,0.2).Triggered:Connect(function(player)
+   local state=sideActivityProgress[player]; local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+   if not state or state.Key~=key or state.Next~=i or not root or (root.Position-marker.Position).Magnitude>17 then return end
+   state.Next+=1; state.Progress+=1
+   player:SetAttribute("MTS_ActivityText",activity.Name.." • "..state.Progress.."/"..#activity.Points)
+   if state.Progress>=#activity.Points then
+    sideActivityProgress[player]=nil
+    local data=profiles[player]
+    if data then data.Cash+=activity.Reward; data.Level+=1; publish(player,data) end
+    player:SetAttribute("MTS_ActivityActive",false)
+    player:SetAttribute("MTS_ActivityText",activity.Name.." complete • +$"..activity.Reward)
+    tell(player,activity.Name.." complete! Reward: $"..activity.Reward..".")
+   else tell(player,"Activity checkpoint "..state.Progress.."/"..#activity.Points..". Follow the blue markers.") end
+  end)
+ end
+end
+
 
 
 -- MTS_CITY_RACE: non-contact city time trial with server-side checkpoint validation.
@@ -481,7 +508,7 @@ local function setup(p)
  local cash=Instance.new("IntValue"); cash.Name="Cash"; cash.Value=d.Cash; cash.Parent=ls
  local level=Instance.new("IntValue"); level.Name="Level"; level.Value=d.Level; level.Parent=ls
  publish(p,d)
- p:SetAttribute("MTS_JobText","Visit City Services to start a job"); p:SetAttribute("MTS_JobActive",false); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_StoryActive",false); p:SetAttribute("MTS_StoryText","Open City Connect to begin Jack’s story."); p:SetAttribute("MTS_RaceText","Visit an orange City Circuit gate to race.")
+ p:SetAttribute("MTS_JobText","Visit City Services to start a job"); p:SetAttribute("MTS_JobActive",false); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_ActivityActive",false); p:SetAttribute("MTS_ActivityText","Choose an activity from City Services."); p:SetAttribute("MTS_StoryActive",false); p:SetAttribute("MTS_StoryText","Open City Connect to begin Jack’s story."); p:SetAttribute("MTS_RaceText","Visit an orange City Circuit gate to race.")
  p.CharacterAdded:Connect(function(ch)
   local h=ch:WaitForChild("Humanoid",10)
   if h then h.MaxHealth=100; h.Health=100; d.Health=100; h.HealthChanged:Connect(function(v) d.Health=math.floor(v); p:SetAttribute("MTS_Health",d.Health) end) end
@@ -489,7 +516,7 @@ local function setup(p)
 end
 Players.PlayerAdded:Connect(setup)
 Players.PlayerRemoving:Connect(function(p)
- save(p); profiles[p]=nil; jobs[p]=nil; storyProgress[p]=nil; raceProgress[p]=nil; if vehicles[p] then vehicles[p]:Destroy() end; vehicles[p]=nil
+ save(p); profiles[p]=nil; jobs[p]=nil; sideActivityProgress[p]=nil; storyProgress[p]=nil; raceProgress[p]=nil; if vehicles[p] then vehicles[p]:Destroy() end; vehicles[p]=nil
  local c=crewOf[p]
  if c then for i=#c.Members,1,-1 do if c.Members[i]==p then table.remove(c.Members,i) end end; crewOf[p]=nil
   if #c.Members==0 then crews[c.Id]=nil else if c.Leader==p then c.Leader=c.Members[1] end; for _,m in ipairs(c.Members) do m:SetAttribute("MTS_CrewCount",#c.Members) end end
@@ -550,6 +577,15 @@ action.OnServerEvent:Connect(function(p,kind,value)
   if storyProgress[p] then tell(p,"Jack’s chapter is already active.") else storyProgress[p]={Next=1}; p:SetAttribute("MTS_StoryActive",true); p:SetAttribute("MTS_StoryText",storyPoints[1].hint); tell(p,"Story started: Jack’s First Day. Follow the gold check-in markers.") end
  elseif kind=="SpawnCar" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root and (root.Position-garage.Position).Magnitude<50 then spawnCar(p) else tell(p,"Use the Public Garage kiosk.") end
  elseif kind=="StartJob" then if not (jobs[p] and jobs[p].Active) then jobs[p]={Active=true,Next=1,Progress=0}; p:SetAttribute("MTS_JobText","Courier route: visit blue checkpoints"); p:SetAttribute("MTS_JobProgress",0); p:SetAttribute("MTS_JobActive",true); tell(p,"Courier route started.") end
+ elseif kind=="StartActivity" then
+  local key=type(value)=="string" and value or ""; local activity=activityRoutes[key]
+  local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+  if not activity then return end
+  if not root or (root.Position-jobBoard.Position).Magnitude>55 then tell(p,"Start activities from the City Services board."); return end
+  if sideActivityProgress[p] or (jobs[p] and jobs[p].Active) then tell(p,"Finish your current activity before starting another."); return end
+  sideActivityProgress[p]={Key=key,Next=1,Progress=0}
+  p:SetAttribute("MTS_ActivityActive",true); p:SetAttribute("MTS_ActivityText",activity.Name.." • 0/"..#activity.Points)
+  tell(p,"Activity started: "..activity.Name..". Follow its blue checkpoint markers.")
  elseif kind=="Outfit" then changeOutfit(p)
  elseif kind=="Snack" then if d.Cash>=50 then d.Cash-=50; d.Stamina=100; local h=p.Character and p.Character:FindFirstChildOfClass("Humanoid"); if h then h.Health=math.min(h.MaxHealth,h.Health+15) end; publish(p,d); tell(p,"Cafe snack bought for $50.") else tell(p,"You need $50 for a snack.") end
  elseif kind=="CreateCrew" then if crewOf[p] then tell(p,"Leave your current crew first.") else local c={Id=nextCrew,Name=p.DisplayName.."'s Crew",Leader=p,Members={p}}; nextCrew+=1; crews[c.Id]=c; crewOf[p]=c; p:SetAttribute("MTS_CrewId",c.Id); p:SetAttribute("MTS_CrewName",c.Name); p:SetAttribute("MTS_CrewCount",1); tell(p,"Crew created. Friends can join using your User ID.") end
@@ -699,13 +735,30 @@ action.OnClientEvent:Connect(function(kind)
  if kind=="AutoOffer" then garagePanel.Visible=true; stylePanel.Visible=false; cafePanel.Visible=false; mapPanel.Visible=false
  elseif kind=="OpenStyle" then stylePanel.Visible=true; garagePanel.Visible=false; cafePanel.Visible=false; mapPanel.Visible=false
  elseif kind=="CafeOffer" then cafePanel.Visible=true; garagePanel.Visible=false; stylePanel.Visible=false; mapPanel.Visible=false
- elseif kind=="MapOffer" then mapPanel.Visible=true; garagePanel.Visible=false; stylePanel.Visible=false; cafePanel.Visible=false end
+ elseif kind=="MapOffer" then mapPanel.Visible=true; garagePanel.Visible=false; stylePanel.Visible=false; cafePanel.Visible=false; activitiesPanel.Visible=false
+ elseif kind=="OpenJobs" then activitiesPanel.Visible=true; garagePanel.Visible=false; stylePanel.Visible=false; cafePanel.Visible=false; mapPanel.Visible=false end
 end)
 
+-- MTS_ACTIVITY_UI_1_4: city jobs and optional checkpoint activities.
+local activitiesPanel=panel("CityActivities",UDim2.fromOffset(340,368),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); activitiesPanel.Visible=false
+label(activitiesPanel,"CITY SERVICES",UDim2.new(1,-50,0,28),UDim2.fromOffset(14,10),16,Color3.fromRGB(246,238,220))
+label(activitiesPanel,"Choose a job or city challenge.",UDim2.new(1,-26,0,18),UDim2.fromOffset(14,38),10,Color3.fromRGB(153,181,196))
+button(activitiesPanel,"×",UDim2.fromOffset(30,28),UDim2.new(1,-42,0,8),function() activitiesPanel.Visible=false end)
+local activityChoices={
+ {"COURIER ROUTE","Four blue checkpoints • $500",function() action:FireServer("StartJob"); activitiesPanel.Visible=false end},
+ {"PARK PHOTO TOUR","Explore Central Park • $850",function() action:FireServer("StartActivity","parkTour"); activitiesPanel.Visible=false end},
+ {"RESIDENTIAL PARCEL RUN","Deliver around the district • $700",function() action:FireServer("StartActivity","residentialDrop"); activitiesPanel.Visible=false end},
+ {"DOWNTOWN LANDMARK SURVEY","Visit four downtown sites • $1,000",function() action:FireServer("StartActivity","downtownSurvey"); activitiesPanel.Visible=false end}
+}
+for i,item in ipairs(activityChoices) do
+ local btn=button(activitiesPanel,item[1].."\n"..item[2],UDim2.new(1,-28,0,54),UDim2.fromOffset(14,68+(i-1)*61),item[3])
+ btn.TextSize=10
+end
+button(activitiesPanel,"CLOSE",UDim2.new(1,-28,0,28),UDim2.fromOffset(14,324),function() activitiesPanel.Visible=false end)
 local apps={
  {"CITY MAP","District directory & GPS",function() mapPanel.Visible=true; phone.Visible=false; phoneOpen=false end},
  {"JACK STORY","Start Chapter 1",function() action:FireServer("StartStory"); phone.Visible=false; phoneOpen=false end},
- {"CITY JOBS","Start courier route",function() action:FireServer("StartJob") end},
+ {"CITY JOBS","Jobs and city challenges",function() activitiesPanel.Visible=true; phone.Visible=false; phoneOpen=false end},
  {"CITY RACE","4-gate time trial",function() action:FireServer("RaceInfo"); phone.Visible=false; phoneOpen=false; localNotice("Find an orange City Circuit gate to begin.") end},
  {"GARAGE","Vehicle collection & showroom",function() garagePanel.Visible=true; phone.Visible=false; phoneOpen=false; refreshGarage() end},
  {"STYLE STUDIO","Change outfit",function() stylePanel.Visible=true; phone.Visible=false; phoneOpen=false end},
@@ -761,10 +814,10 @@ local function refresh()
  fill(health,humanoid and humanoid.Health or player:GetAttribute("MTS_Health") or 100)
  fill(stamina,player:GetAttribute("MTS_Stamina") or 100); fill(armor,player:GetAttribute("MTS_Armor") or 100)
  cash.Text="$"..tostring(player:GetAttribute("MTS_Cash") or 1200)
- jobText.Text=player:GetAttribute("MTS_StoryActive") and (player:GetAttribute("MTS_StoryText") or "Jack’s First Day") or (player:GetAttribute("MTS_JobText") or "Visit City Services to start a job")
+ jobText.Text=player:GetAttribute("MTS_StoryActive") and (player:GetAttribute("MTS_StoryText") or "Jack’s First Day") or (player:GetAttribute("MTS_ActivityActive") and (player:GetAttribute("MTS_ActivityText") or "City activity") or (player:GetAttribute("MTS_JobText") or "Visit City Services to start a job"))
  district.Text=string.upper(player:GetAttribute("MTS_District") or "CITY")
 end
-for _,a in ipairs({"MTS_Cash","MTS_Level","MTS_Stamina","MTS_Armor","MTS_Health","MTS_JobText","MTS_StoryText","MTS_StoryActive","MTS_RaceText","MTS_District","MTS_CrewName"}) do player:GetAttributeChangedSignal(a):Connect(refresh) end
+for _,a in ipairs({"MTS_Cash","MTS_Level","MTS_Stamina","MTS_Armor","MTS_Health","MTS_JobText","MTS_StoryText","MTS_StoryActive","MTS_RaceText","MTS_District","MTS_CrewName","MTS_ActivityText","MTS_ActivityActive"}) do player:GetAttributeChangedSignal(a):Connect(refresh) end
 task.spawn(function() while gui.Parent do refresh(); task.wait(0.25) end end)
 UIS.InputBegan:Connect(function(input,processed)
  if processed then return end
