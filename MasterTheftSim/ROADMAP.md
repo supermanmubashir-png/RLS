@@ -1,19 +1,47 @@
 # Master Theft Sim — production roadmap
 
-## Version 1.2.1 visual foundation\n- [x] Compact HUD spacing pass\n- [x] In-game visual-effect presets (Low through Extreme)\n- [x] Future lighting, atmosphere, bloom, sun rays and color grading\n- [x] Existing touch actions retained\n\n## Current milestone: Multiplayer city sandbox foundation
+## Version 1.2.1 visual foundation
+- [x] Compact HUD spacing pass
+- [x] In-game visual-effect presets (Low through Extreme)
+- [x] Future lighting, atmosphere, bloom, sun rays and color grading
+- [x] Existing touch actions retained
+
+## Current milestone: Multiplayer city sandbox foundation
 Implemented in this repository folder:
 - [x] Server-generated four-district city greybox
 - [x] Shared multiplayer session
 - [x] Server-side player cash / level / stamina profile
 - [x] Basic persistence wrapper
-- [x] Six original vehicle classes with enterable driver seats\n- [x] Garage showroom, server-validated vehicle purchases and saved ownership
+- [x] Six original vehicle classes with enterable driver seats
+- [x] Garage showroom, server-validated vehicle purchases and saved ownership
 - [x] Shared courier activity with per-player progress
 - [x] Property purchase prototype
 - [x] Four-player crew grouping and world pings
-- [x] HUD, touch actions, controller input hooks\n- [x] Functional Style Studio, Cafe and City Directory panels\n- [x] Temporary GPS beacons for four existing districts\n- [x] Three server-validated checkpoint activities with profile-based rewards\n- [x] City Services job menu available from the phone and physical board
+- [x] HUD, touch actions, controller input hooks
+- [x] Functional Style Studio, Cafe and City Directory panels
+- [x] Temporary GPS beacons for four existing districts
+- [x] Three server-validated checkpoint activities with profile-based rewards
+- [x] City Services job menu available from the phone and physical board
+- [x] Auto Customs showroom vehicle purchase access
+- [x] Five saved vehicle paint finishes with in-game cash cost
 - [x] Free-to-play project setup
 
-## City expansion and visual-quality milestone\n- [x] Add a procedural facade detail pass: window bays, metal sills, floor bands, corner trims, entrance awnings and rooftop equipment.\n- [x] Add Downtown Financial Tower and Meridian Hotel landmarks.\n- [x] Add Central Park fountain and planted green space.\n- [x] Add crosswalk stripes and parking-bay markings.\n- [x] Add four-gate City Circuit time trial with server-validated progress and reward.\n- [ ] Replace procedural blockout landmarks with detailed original meshes and PBR materials.\n\n## Story milestone — Chapter 1 foundation\n- [x] Add Jack’s original opening chapter, “Jack’s First Day.”\n- [x] Add three server-validated story check-ins.\n- [x] Add chapter objective text to the compact HUD and phone entry.\n- [x] Award the chapter completion reward on the server.\n- [ ] Add dialogue scenes, character animation, branching choices and later chapters.\n\n## Milestone 2 — city quality
+## City expansion and visual-quality milestone
+- [x] Add a procedural facade detail pass: window bays, metal sills, floor bands, corner trims, entrance awnings and rooftop equipment.
+- [x] Add Downtown Financial Tower and Meridian Hotel landmarks.
+- [x] Add Central Park fountain and planted green space.
+- [x] Add crosswalk stripes and parking-bay markings.
+- [x] Add four-gate City Circuit time trial with server-validated progress and reward.
+- [ ] Replace procedural blockout landmarks with detailed original meshes and PBR materials.
+
+## Story milestone — Chapter 1 foundation
+- [x] Add Jack’s original opening chapter, “Jack’s First Day.”
+- [x] Add three server-validated story check-ins.
+- [x] Add chapter objective text to the compact HUD and phone entry.
+- [x] Award the chapter completion reward on the server.
+- [ ] Add dialogue scenes, character animation, branching choices and later chapters.
+
+## Milestone 2 — city quality
 - [ ] Replace greybox buildings with original modular architecture kits. **Required for the actual FRONTLINES-level visual target; lighting alone is not enough.**
 - [ ] Create unique, furnished interiors for apartments, shops, offices and public spaces.
 - [ ] Add district landmarks, parks, transit hubs and waterfront.
@@ -24,13 +52,15 @@ Implemented in this repository folder:
 ## Milestone 3 — vehicles and transport
 - [ ] Proper suspension and wheel constraints for each vehicle class.
 - [ ] Cars, motorcycles, bicycles, buses and boats using original designs.
-- [ ] Vehicle customization, paint, wheels, garages and saved ownership.
+- [x] Saved five-finish vehicle paint customization for the six starter classes.
+- [ ] Wheel selection, performance upgrades, repairs and advanced garage storage.
 - [ ] Fuel / charging as an optional gameplay loop.
 - [ ] Traffic lanes, junction logic, traffic lights and pedestrian crossings.
 - [ ] Mobile steering wheel / buttons and full controller tuning.
 
 ## Milestone 4 — life, jobs and economy
-- [x] Add Park Photo Tour, Residential Parcel Run and Downtown Landmark Survey activities.\n- [ ] More jobs: taxi, public transport, repair and expanded delivery.
+- [x] Add Park Photo Tour, Residential Parcel Run and Downtown Landmark Survey activities.
+- [ ] More jobs: taxi, public transport, repair and expanded delivery.
 - [ ] Stores, restaurants, clothing shops and service interiors.
 - [ ] Property interiors, furniture placement and player storage.
 - [ ] Business ownership and passive, balanced income.
@@ -65,7 +95,11 @@ Implemented in this repository folder:
 ## Quality target
 
 The target is an original, polished open-world sandbox with a comparable *breadth of systems* to classic large open-world games over time. It is not realistic to promise GTA IV/VI fidelity, map scale, story length or production quality from a single code generation. Art, animation, sound, content and QA are major parts of that work.
-\n\n## FRONTLINES visual target\nThe goal is to approach Roblox FRONTLINES' visual quality as closely as Roblox and target devices permit. Version 1.2.1 adds lighting and post-processing foundations only. High-detail custom meshes, PBR texture sets, foliage, character and vehicle art, animation, interiors and device profiling remain required. Exact visual parity is not claimed.\n
+
+
+## FRONTLINES visual target
+The goal is to approach Roblox FRONTLINES' visual quality as closely as Roblox and target devices permit. Version 1.2.1 adds lighting and post-processing foundations only. High-detail custom meshes, PBR texture sets, foliage, character and vehicle art, animation, interiors and device profiling remain required. Exact visual parity is not claimed.
+
 
 # Complete Open-World Game Master List — MTS production target
 
@@ -101,10 +135,13 @@ This is the requested content catalogue for an original open-world game. Counts 
 - Submarines 3; cargo ships 5; ferries 4; rescue boats 4.
 
 ### Required vehicle functionality
-- [x] Six generated classes: compact, sports car, SUV, van, pickup and motorcycle.\n- [x] Owner-only entry prompts and driver-seat interaction for the generated classes.\n- [x] Garage showroom, server-checked purchases and saved vehicle ownership.
+- [x] Six generated classes: compact, sports car, SUV, van, pickup and motorcycle.
+- [x] Owner-only entry prompts and driver-seat interaction for the generated classes.
+- [x] Garage showroom, server-checked purchases and saved vehicle ownership.
 - [ ] Advanced suspension, realistic wheel constraints, seat animations and per-class handling QA.
 - [ ] Distinct original models, interiors, seats, dashboards, lights and animations.
-- [x] Vehicle ownership, saving, garage showroom and selection for the six starter classes.\n- [ ] Garage storage slots, dealerships across the map and saved customization.
+- [x] Vehicle ownership, saving, garage showroom and selection for the six starter classes.
+- [ ] Garage storage slots, dealerships across the map and saved customization.
 - [ ] Customization, paint, upgrades, repair and balanced vehicle damage.
 - [ ] NPC-driven traffic, road behavior and emergency fleets.
 - [ ] Working aircraft and watercraft controls and handling.
