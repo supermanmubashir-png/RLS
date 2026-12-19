@@ -10,7 +10,7 @@ Implemented in this repository folder:
 - [x] Shared courier activity with per-player progress
 - [x] Property purchase prototype
 - [x] Four-player crew grouping and world pings
-- [x] HUD, touch actions, controller input hooks\n- [x] Functional Style Studio, Cafe and City Directory panels\n- [x] Temporary GPS beacons for four existing districts
+- [x] HUD, touch actions, controller input hooks\n- [x] Functional Style Studio, Cafe and City Directory panels\n- [x] Temporary GPS beacons for four existing districts\n- [x] Three server-validated checkpoint activities with profile-based rewards\n- [x] City Services job menu available from the phone and physical board
 - [x] Free-to-play project setup
 
 ## City expansion and visual-quality milestone\n- [x] Add a procedural facade detail pass: window bays, metal sills, floor bands, corner trims, entrance awnings and rooftop equipment.\n- [x] Add Downtown Financial Tower and Meridian Hotel landmarks.\n- [x] Add Central Park fountain and planted green space.\n- [x] Add crosswalk stripes and parking-bay markings.\n- [x] Add four-gate City Circuit time trial with server-validated progress and reward.\n- [ ] Replace procedural blockout landmarks with detailed original meshes and PBR materials.\n\n## Story milestone — Chapter 1 foundation\n- [x] Add Jack’s original opening chapter, “Jack’s First Day.”\n- [x] Add three server-validated story check-ins.\n- [x] Add chapter objective text to the compact HUD and phone entry.\n- [x] Award the chapter completion reward on the server.\n- [ ] Add dialogue scenes, character animation, branching choices and later chapters.\n\n## Milestone 2 — city quality
@@ -30,7 +30,7 @@ Implemented in this repository folder:
 - [ ] Mobile steering wheel / buttons and full controller tuning.
 
 ## Milestone 4 — life, jobs and economy
-- [ ] More jobs: courier, taxi, public transport, repair, delivery and photography.
+- [x] Add Park Photo Tour, Residential Parcel Run and Downtown Landmark Survey activities.\n- [ ] More jobs: taxi, public transport, repair and expanded delivery.
 - [ ] Stores, restaurants, clothing shops and service interiors.
 - [ ] Property interiors, furniture placement and player storage.
 - [ ] Business ownership and passive, balanced income.
