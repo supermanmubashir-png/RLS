@@ -11,7 +11,7 @@ The place file contains a saved static fallback map and spawn directly in Worksp
 
 ## Version 1.2.1 update\n\n- Compact HUD spacing to reduce screen obstruction.\n- Added an in-game graphics settings panel with Low, Medium, High, Ultra and Extreme visual-effect presets.\n- Added a Future-lighting setup, atmosphere, bloom, sun rays and color grading as a FRONTLINES-inspired visual foundation.\n- Existing touch quick actions remain available alongside Roblox's native movement and jump controls.\n- Roblox's overall renderer quality remains controlled by the Roblox client; these presets adjust MTS lighting and post-processing only.\n\n## In this build
 
-Original four-district city greybox, walk-in building shells, traffic placeholders, pathfinding pedestrian placeholders, day/night and weather variation, city jobs, **Jack’s first story chapter with three server-checked objectives and a completion reward**, personal car prototype, property listings, collectible tokens, player cash/level saving, crews, map/phone HUD, first/third-person camera and PC/touch/controller input hooks.
+Original four-district city sandbox, Downtown Financial Tower and Meridian Hotel landmarks, Central Park fountain, added crosswalks and parking-bay details, walk-in building shells, traffic placeholders, pathfinding pedestrian placeholders, day/night and weather variation, city circuit time-trial racing, city jobs, **Jack’s first story chapter with three server-checked objectives and a completion reward**, personal car prototype, property listings, collectible tokens, player cash/level saving, crews, map/phone HUD, first/third-person camera and PC/touch/controller input hooks.
 
 ## Honest scope note
 
@@ -41,7 +41,7 @@ Master Theft Sim is an original open-world city sandbox prototype. It takes broa
 - Player profiles with cash, level, stamina and owned properties saved through DataStoreService.
 - Sprint, crouch, jump, first-/third-person camera toggle and responsive HUD.
 - Garage kiosk that spawns a drivable prototype car.
-- Shared city courier activity with server-validated checkpoints and cash reward.\n- Original opening story chapter, “Jack’s First Day,” with three server-validated check-ins and a $750 completion reward.
+- Shared city courier activity with server-validated checkpoints and cash reward.\n- Original opening story chapter, “Jack’s First Day,” with three server-validated check-ins and a $750 completion reward.\n- Four-gate City Circuit time trial with server-validated checkpoint order, elapsed-time result and $1,200 reward.
 - Buyable sample properties with ownership saved in player profile.
 - Ambient traffic, pedestrian placeholders, street lights, signage, time-of-day cycle and atmosphere.
 - PC, touch and gamepad input hooks.
