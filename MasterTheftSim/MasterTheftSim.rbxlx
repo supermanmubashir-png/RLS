@@ -297,6 +297,7 @@ jobPrompt.Triggered:Connect(function(p)
  action:FireClient(p,"OpenJobs")
 end)
 -- MTS_CITY_ACTIVITIES_1_4: original non-combat activities with server-validated checkpoints.
+local publish
 local sideActivityProgress={}
 local activityRoutes={
  parkTour={Name="Central Park Photo Tour",Reward=850,Points={Vector3.new(-45,2,165),Vector3.new(45,2,165),Vector3.new(45,2,245),Vector3.new(-45,2,245)}},
@@ -488,7 +489,7 @@ end
 local npcIndex=0
 for _,d in ipairs(districts) do for n=1,2 do npcIndex+=1; resident(d.center+Vector3.new(rng:NextInteger(-30,30),0,rng:NextInteger(-30,30)),npcIndex) end end
 
-local function publish(p,d)
+publish=function(p,d)
  p:SetAttribute("MTS_Cash",d.Cash); p:SetAttribute("MTS_Level",d.Level); p:SetAttribute("MTS_Stamina",d.Stamina); p:SetAttribute("MTS_Armor",d.Armor); p:SetAttribute("MTS_Health",d.Health)
  for key in pairs(vehicleCatalog) do p:SetAttribute("MTS_VehicleOwned_"..key,d.Vehicles and d.Vehicles[key]==true or false) end
  local ls=p:FindFirstChild("leaderstats"); if ls then ls.Cash.Value=d.Cash; ls.Level.Value=d.Level end
