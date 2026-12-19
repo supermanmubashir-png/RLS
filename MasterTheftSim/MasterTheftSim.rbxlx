@@ -138,8 +138,26 @@ local function building(d,pos,n)
  part(m,"InteriorFloor",Vector3.new(w-2,1,dep-2),CFrame.new(x,0.5,z),Color3.fromRGB(167,157,140),Enum.Material.WoodPlanks)
  part(m,"ReceptionCounter",Vector3.new(10,3,3),CFrame.new(x,2,z+5),Color3.fromRGB(91,67,48),Enum.Material.Wood)
  part(m,"RoomDivider",Vector3.new(w-12,9,1),CFrame.new(x,4.5,z-dep/2+10),Color3.fromRGB(206,198,181),Enum.Material.SmoothPlastic)
- local glass=part(m,"FacadeGlass",Vector3.new(w-10,math.max(5,h*0.22),0.25),CFrame.new(x,h*0.68,z+dep/2),C.glass,Enum.Material.Glass,true,false); glass.Transparency=0.3
- sign(m,d.name:upper().." • "..n,CFrame.new(x,math.min(h-4,16),z+dep/2+0.6),Vector3.new(25,3,0.4))
+ -- Premium procedural facade pass: layered floor bands, framed glazing and roof equipment.
+ local floorCount=math.max(1,math.floor((h-8)/12))
+ for floor=1,floorCount do
+  local y=6+(floor-1)*12
+  if y<h-3 then
+   part(m,"FacadeBelt",Vector3.new(w+1,0.55,0.9),CFrame.new(x,y,z+dep/2+0.28),Color3.fromRGB(190,196,198),Enum.Material.Metal,true,false)
+   for _,offset in ipairs({-w/2+8,-w/2+17,w/2-17,w/2-8}) do
+    local pane=part(m,"FacadeWindow",Vector3.new(5.2,6.2,0.32),CFrame.new(x+offset,y+4,z+dep/2+0.18),C.glass,Enum.Material.Glass,true,false)
+    pane.Transparency=0.18
+    part(m,"WindowSill",Vector3.new(5.8,0.35,0.8),CFrame.new(x+offset,y+0.7,z+dep/2+0.35),Color3.fromRGB(69,79,88),Enum.Material.Metal,true,false)
+   end
+  end
+ end
+ for _,offset in ipairs({-w/2+2,w/2-2}) do
+  part(m,"FacadeCornerTrim",Vector3.new(1.1,h,0.8),CFrame.new(x+offset,h/2,z+dep/2+0.24),Color3.fromRGB(188,194,197),Enum.Material.Metal,true,false)
+ end
+ part(m,"EntranceAwning",Vector3.new(dw+3,1.1,4),CFrame.new(x,dh+1,z+dep/2+1.4),Color3.fromRGB(43,63,78),Enum.Material.Metal,true,false)
+ local roofUnit=part(m,"RooftopVent",Vector3.new(7,2.2,5),CFrame.new(x-w/4,h+2.1,z),Color3.fromRGB(76,83,88),Enum.Material.Metal,true,false)
+ part(m,"RoofParapet",Vector3.new(w+3,1.4,1.2),CFrame.new(x,h+1.8,z+dep/2),Color3.fromRGB(89,99,106),Enum.Material.Concrete,true,false)
+ sign(m,d.name:upper().." • "..n,CFrame.new(x,math.min(h-4,16),z+dep/2+0.9),Vector3.new(25,3,0.4))
  if n%2==0 then tree(Vector3.new(x+w/2+7,0,z+dep/2),0.75) end
 end
 for _,d in ipairs(districts) do
