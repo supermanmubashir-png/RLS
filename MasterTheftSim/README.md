@@ -5,11 +5,11 @@
 
 ## Fastest start: open the place file
 
-Download **[MasterTheftSim.rbxlx](https://raw.githubusercontent.com/supermanmubashir-png/RLS/main/MasterTheftSim/MasterTheftSim.rbxlx?v=3d653df01172f2463c83974fbcdd58fd453efc50)**, then open Roblox Studio and choose **File → Open from File**. Select the downloaded file and press **Play** to test. When ready, use **File → Publish to Roblox** to publish it to your own experience.
+Download **[MasterTheftSim.rbxlx](https://raw.githubusercontent.com/supermanmubashir-png/RLS/main/MasterTheftSim/MasterTheftSim.rbxlx?v=ad7f9c6cd31030d7b7a6038562f7a91d4837b2a6)**, then open Roblox Studio and choose **File → Open from File**. Select the downloaded file and press **Play** to test. When ready, use **File → Publish to Roblox** to publish it to your own experience.
 
 The place file contains a saved static fallback map and spawn directly in Workspace, plus its server Script and client LocalScript in the correct Roblox services. The static map remains visible if the server script fails before finishing setup. You do not need to create folders or paste scripts manually.
 
-## Version 1.3.0 visual update\n\n- Compact HUD spacing to reduce screen obstruction.\n- Added an in-game graphics settings panel with Low, Medium, High, Ultra and Extreme visual-effect presets.\n- Added a Future-lighting setup, atmosphere, bloom, sun rays and color grading as a FRONTLINES-inspired visual foundation.\n- Existing touch quick actions remain available alongside Roblox's native movement and jump controls.\n- Roblox's overall renderer quality remains controlled by the Roblox client; these presets adjust MTS lighting and post-processing only.\n\n## In this build
+## Version 1.3.1 vehicle and interaction update\n\n- Compact HUD spacing to reduce screen obstruction.\n- Added an in-game graphics settings panel with Low, Medium, High, Ultra and Extreme visual-effect presets.\n- Added a Future-lighting setup, atmosphere, bloom, sun rays and color grading as a FRONTLINES-inspired visual foundation.\n- Existing touch quick actions remain available alongside Roblox's native movement and jump controls.\n- Roblox's overall renderer quality remains controlled by the Roblox client; these presets adjust MTS lighting and post-processing only.\n- Added six original vehicle classes: compact, sports car, SUV, van, pickup and motorcycle.\n- Added a garage showroom with server-checked purchases and saved vehicle ownership.\n- Added enter prompts, driver seats, lights and class-specific handling to the generated fleet.\n- Connected the style studio, café and city directory panels to their world prompts.\n- Added temporary GPS district beacons and fixed the client input-service reference.\n\n## In this build
 
 Original four-district city sandbox, Downtown Financial Tower and Meridian Hotel landmarks, Central Park fountain, added crosswalks and parking-bay details, walk-in building shells, traffic placeholders, pathfinding pedestrian placeholders, day/night and weather variation, city circuit time-trial racing, city jobs, **Jack’s first story chapter with three server-checked objectives and a completion reward**, personal car prototype, property listings, collectible tokens, player cash/level saving, crews, map/phone HUD, first/third-person camera and PC/touch/controller input hooks.
 
@@ -40,7 +40,7 @@ Master Theft Sim is an original open-world city sandbox prototype. It takes broa
 - Small crew system (up to four players per crew) with create/join/leave.
 - Player profiles with cash, level, stamina and owned properties saved through DataStoreService.
 - Sprint, crouch, jump, first-/third-person camera toggle and responsive HUD.
-- Garage kiosk that spawns a drivable prototype car.
+- Garage collection with six original drivable vehicle classes, purchasable ownership and enter prompts.
 - Shared city courier activity with server-validated checkpoints and cash reward.\n- Original opening story chapter, “Jack’s First Day,” with three server-validated check-ins and a $750 completion reward.\n- Four-gate City Circuit time trial with server-validated checkpoint order, elapsed-time result and $1,200 reward.
 - Buyable sample properties with ownership saved in player profile.
 - Ambient traffic, pedestrian placeholders, street lights, signage, time-of-day cycle and atmosphere.
@@ -67,7 +67,7 @@ The scripts create RemoteEvents and the world at runtime. No paid plugin, packag
 | Crouch | C | B | Crouch button |
 | Switch camera | V | Y | Camera button |
 | Ping location | G | D-pad Up | Ping button |
-| Open garage request | E at garage / HUD Garage | X at prompt | ProximityPrompt / Garage button |
+| Open showroom | Garage app / Auto Customs kiosk | ProximityPrompt at the garage |
 | Create crew | K | D-pad Down | Crew button |
 
 Roblox ProximityPrompts provide the main interaction prompts, so the platform displays its native keyboard, touch and gamepad interaction UI.
@@ -84,7 +84,7 @@ Use **Test → Start** and select multiple clients. Check:
 - All clients see the same generated city.
 - Crew membership attributes update for the right players.
 - Players can start the same city courier activity independently.
-- A player's garage vehicle is server-created and only one personal prototype vehicle is kept.
+- A player can spawn one active vehicle from their saved garage collection; entry is owner-checked.
 - Cash and property purchases are updated on the server, not trusted from client-supplied values.
 
 This is a single Roblox server / shared-session prototype. Roblox handles matchmaking and server instances when the experience is published. Cross-server parties, reserved-server travel, voice features and a production anti-cheat pipeline are future work.
