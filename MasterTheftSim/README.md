@@ -5,7 +5,7 @@
 
 ## Fastest start: open the place file
 
-Download **[MasterTheftSim.rbxlx](https://raw.githubusercontent.com/supermanmubashir-png/RLS/main/MasterTheftSim/MasterTheftSim.rbxlx?v=45c61d05654ccd706009b9eaab5c03ec023bcd82)**, then open Roblox Studio and choose **File → Open from File**. Select the downloaded file and press **Play** to test. When ready, use **File → Publish to Roblox** to publish it to your own experience.
+Download **[MasterTheftSim.rbxlx](https://raw.githubusercontent.com/supermanmubashir-png/RLS/main/MasterTheftSim/MasterTheftSim.rbxlx?v=04d92f4b24efa5005a7d0ff823efe7bab39272ca)**, then open Roblox Studio and choose **File → Open from File**. Select the downloaded file and press **Play** to test. When ready, use **File → Publish to Roblox** to publish it to your own experience.
 
 The place file contains a saved static fallback map and spawn directly in Workspace, plus its server Script and client LocalScript in the correct Roblox services. The static map remains visible if the server script fails before finishing setup. You do not need to create folders or paste scripts manually.
 
