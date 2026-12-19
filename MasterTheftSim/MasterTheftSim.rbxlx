@@ -36,6 +36,7 @@ if not storeOK then
     warn("[MTS] DataStore unavailable; session-only progress enabled: "..tostring(storeError))
 end
 local profiles, jobs, vehicles, crews, crewOf, cooldowns = {},{},{},{},{},{}
+local publish
 local storyProgress={}
 local nextCrew=1
 local function tell(p,msg) if p and p.Parent then notice:FireClient(p,tostring(msg)) end end
@@ -261,7 +262,7 @@ for _,pr in ipairs(properties) do
   local data=profiles[p]; if not data then return end
   if data.Owned[pr.id] then tell(p,"You already own this property."); return end
   if data.Cash<pr.price then tell(p,"Not enough cash. Price: $"..pr.price); return end
-  data.Cash-=pr.price; data.Owned[pr.id]=true; p:SetAttribute("MTS_Cash",data.Cash); p:SetAttribute("MTS_Owned_"..pr.id,true); tell(p,"Property purchased: "..pr.name)
+  data.Cash-=pr.price; data.Owned[pr.id]=true; publish(p,data); tell(p,"Property purchased: "..pr.name)
  end)
 end
 
@@ -272,7 +273,7 @@ for i,pos in ipairs(tokens) do
  prompt(t,"Collect","City token").Triggered:Connect(function(p)
   local data=profiles[p]; local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
   if not data or data.Tokens[i] or not root or (root.Position-t.Position).Magnitude>15 then return end
-  data.Tokens[i]=true; data.Cash+=100; p:SetAttribute("MTS_Cash",data.Cash); t.Transparency=0.85; tell(p,"City token collected +$100")
+  data.Tokens[i]=true; data.Cash+=100; publish(p,data); t.Transparency=0.85; tell(p,"City token collected +$100")
  end)
 end
 
@@ -286,8 +287,7 @@ for i,pos in ipairs(route) do
   if not j or not j.Active or j.Next~=i or not root or (root.Position-p.Position).Magnitude>15 then return end
   j.Progress+=1; j.Next+=1; player:SetAttribute("MTS_JobProgress",j.Progress)
   if j.Progress>=#route then
-   j.Active=false; local data=profiles[player]; data.Cash+=500; data.Level+=1
-   player:SetAttribute("MTS_Cash",data.Cash); player:SetAttribute("MTS_Level",data.Level)
+   j.Active=false; local data=profiles[player]; data.Cash+=500; data.Level+=1; publish(player,data)
    player:SetAttribute("MTS_JobActive",false); player:SetAttribute("MTS_JobText","Route complete! +$500")
    tell(player,"City route completed. Reward: $500")
   else player:SetAttribute("MTS_JobText","Reach the next blue checkpoint"); tell(player,"Checkpoint "..j.Progress.."/"..#route) end
@@ -297,7 +297,6 @@ jobPrompt.Triggered:Connect(function(p)
  action:FireClient(p,"OpenJobs")
 end)
 -- MTS_CITY_ACTIVITIES_1_4: original non-combat activities with server-validated checkpoints.
-local publish
 local sideActivityProgress={}
 local activityRoutes={
  parkTour={Name="Central Park Photo Tour",Reward=850,Points={Vector3.new(-45,2,165),Vector3.new(45,2,165),Vector3.new(45,2,245),Vector3.new(-45,2,245)}},
@@ -358,7 +357,7 @@ for i,pos in ipairs(racePoints) do
    local elapsed=os.clock()-state.Started
    raceProgress[player]=nil
    local data=profiles[player]
-   if data then data.Cash+=1200; data.Level+=1; player:SetAttribute("MTS_Cash",data.Cash); player:SetAttribute("MTS_Level",data.Level) end
+   if data then data.Cash+=1200; data.Level+=1; publish(player,data) end
    player:SetAttribute("MTS_RaceText","Circuit complete • "..string.format("%.1f",elapsed).."s • +$1,200")
    tell(player,"City Circuit complete! Time "..string.format("%.1f",elapsed).."s. Reward: $1,200.")
   else
@@ -492,6 +491,7 @@ for _,d in ipairs(districts) do for n=1,2 do npcIndex+=1; resident(d.center+Vect
 publish=function(p,d)
  p:SetAttribute("MTS_Cash",d.Cash); p:SetAttribute("MTS_Level",d.Level); p:SetAttribute("MTS_Stamina",d.Stamina); p:SetAttribute("MTS_Armor",d.Armor); p:SetAttribute("MTS_Health",d.Health)
  for key in pairs(vehicleCatalog) do p:SetAttribute("MTS_VehicleOwned_"..key,d.Vehicles and d.Vehicles[key]==true or false) end
+ for _,property in ipairs(properties) do p:SetAttribute("MTS_Owned_"..property.id,d.Owned and d.Owned[property.id]==true or false) end
  local ls=p:FindFirstChild("leaderstats"); if ls then ls.Cash.Value=d.Cash; ls.Level.Value=d.Level end
 end
 local function save(p)
@@ -558,7 +558,7 @@ for i,point in ipairs(storyPoints) do
   progress.Next+=1
   if progress.Next>#storyPoints then
    local data=profiles[player]
-   if data then data.Cash+=750; data.Level+=1; player:SetAttribute("MTS_Cash",data.Cash); player:SetAttribute("MTS_Level",data.Level) end
+   if data then data.Cash+=750; data.Level+=1; publish(player,data) end
    storyProgress[player]=nil
    player:SetAttribute("MTS_StoryActive",false)
    player:SetAttribute("MTS_StoryText","Chapter 1 complete • +$750")
