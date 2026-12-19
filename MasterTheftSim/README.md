@@ -9,7 +9,23 @@ Download **[MasterTheftSim.rbxlx](https://raw.githubusercontent.com/supermanmuba
 
 The place file contains a saved static fallback map and spawn directly in Workspace, plus its server Script and client LocalScript in the correct Roblox services. The static map remains visible if the server script fails before finishing setup. You do not need to create folders or paste scripts manually.
 
-## Version 1.3.2 city activities and vehicle customization\n\n- Compact HUD spacing to reduce screen obstruction.\n- Added an in-game graphics settings panel with Low, Medium, High, Ultra and Extreme visual-effect presets.\n- Added a Future-lighting setup, atmosphere, bloom, sun rays and color grading as a FRONTLINES-inspired visual foundation.\n- Existing touch quick actions remain available alongside Roblox's native movement and jump controls.\n- Roblox's overall renderer quality remains controlled by the Roblox client; these presets adjust MTS lighting and post-processing only.\n- Added six original vehicle classes: compact, sports car, SUV, van, pickup and motorcycle.\n- Added a garage showroom with server-checked purchases and saved vehicle ownership.\n- Added three city activities: Central Park Photo Tour, Residential Parcel Run and Downtown Landmark Survey, each with ordered server-validated checkpoints and cash/level rewards.\n- Added a City Services activity menu through the phone and the physical City Services board.\n- Added five saved vehicle paint finishes with a $250 in-game customization cost.\n- Added enter prompts, driver seats, lights and class-specific handling to the generated fleet.\n- Connected the style studio, café and city directory panels to their world prompts.\n- Added temporary GPS district beacons and fixed the client input-service reference.\n\n## In this build
+## Version 1.3.2 city activities and vehicle customization
+
+- Compact HUD spacing to reduce screen obstruction.
+- Added an in-game graphics settings panel with Low, Medium, High, Ultra and Extreme visual-effect presets.
+- Added a Future-lighting setup, atmosphere, bloom, sun rays and color grading as a FRONTLINES-inspired visual foundation.
+- Existing touch quick actions remain available alongside Roblox's native movement and jump controls.
+- Roblox's overall renderer quality remains controlled by the Roblox client; these presets adjust MTS lighting and post-processing only.
+- Added six original vehicle classes: compact, sports car, SUV, van, pickup and motorcycle.
+- Added a garage showroom with server-checked purchases and saved vehicle ownership.
+- Added three city activities: Central Park Photo Tour, Residential Parcel Run and Downtown Landmark Survey, each with ordered server-validated checkpoints and cash/level rewards.
+- Added a City Services activity menu through the phone and the physical City Services board.
+- Added five saved vehicle paint finishes with a $250 in-game customization cost.
+- Added enter prompts, driver seats, lights and class-specific handling to the generated fleet.
+- Connected the style studio, café and city directory panels to their world prompts.
+- Added temporary GPS district beacons and fixed the client input-service reference.
+
+## In this build
 
 Original four-district city sandbox, Downtown Financial Tower and Meridian Hotel landmarks, Central Park fountain, added crosswalks and parking-bay details, walk-in building shells, traffic placeholders, pathfinding pedestrian placeholders, day/night and weather variation, city circuit time-trial racing, city jobs, **Jack’s first story chapter with three server-checked objectives and a completion reward**, personal car prototype, property listings, collectible tokens, player cash/level saving, crews, map/phone HUD, first/third-person camera and PC/touch/controller input hooks.
 
@@ -41,7 +57,9 @@ Master Theft Sim is an original open-world city sandbox prototype. It takes broa
 - Player profiles with cash, level, stamina and owned properties saved through DataStoreService.
 - Sprint, crouch, jump, first-/third-person camera toggle and responsive HUD.
 - Garage collection with six original drivable vehicle classes, saved ownership and saved paint customization.
-- Shared city courier activity with server-validated checkpoints and cash reward.\n- Original opening story chapter, “Jack’s First Day,” with three server-validated check-ins and a $750 completion reward.\n- Four-gate City Circuit time trial with server-validated checkpoint order, elapsed-time result and $1,200 reward.
+- Shared city courier activity with server-validated checkpoints and cash reward.
+- Original opening story chapter, “Jack’s First Day,” with three server-validated check-ins and a $750 completion reward.
+- Four-gate City Circuit time trial with server-validated checkpoint order, elapsed-time result and $1,200 reward.
 - Buyable sample properties with ownership saved in player profile.
 - Ambient traffic, pedestrian placeholders, street lights, signage, time-of-day cycle and atmosphere.
 - PC, touch and gamepad input hooks.
