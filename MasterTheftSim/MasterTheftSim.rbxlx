@@ -340,47 +340,84 @@ for i,pos in ipairs(racePoints) do
  end)
 end
 
-local function weld(root,other) local w=Instance.new("WeldConstraint"); w.Part0=root; w.Part1=other; w.Parent=root end
-local function spawnCar(p)
- local char=p.Character; local root=char and char:FindFirstChild("HumanoidRootPart"); if not root then return end
- if vehicles[p] and vehicles[p].Parent then vehicles[p]:Destroy() end
- local car=Instance.new("Model"); car.Name="PersonalCar_"..p.UserId; car.Parent=world; car:SetAttribute("OwnerUserId",p.UserId)
- local cf=root.CFrame*CFrame.new(0,0,-20)
- local chassis=part(car,"Chassis",Vector3.new(7,1.5,13),cf*CFrame.new(0,2,0),Color3.fromRGB(42,105,152),Enum.Material.Metal,false,true); car.PrimaryPart=chassis
- local roof=part(car,"Cabin",Vector3.new(5.5,1.8,5.5),chassis.CFrame*CFrame.new(0,1.5,-0.4),Color3.fromRGB(40,54,68),Enum.Material.Glass,false,false); roof.Transparency=0.25; weld(chassis,roof)
- for _,side in ipairs({-1,1}) do for _,z in ipairs({-4.3,4.3}) do
-  local wh=part(car,"Wheel",Vector3.new(1.2,2.2,2.2),chassis.CFrame*CFrame.new(side*3.2,-0.25,z)*CFrame.Angles(0,0,math.rad(90)),Color3.fromRGB(22,23,25),Enum.Material.Rubber,false,false); wh.Shape=Enum.PartType.Cylinder; weld(chassis,wh)
- end end
- local seat=Instance.new("VehicleSeat"); seat.Name="DriverSeat"; seat.Size=Vector3.new(2.8,1,2.8); seat.CFrame=chassis.CFrame*CFrame.new(0,1.35,0.7); seat.Anchored=false; seat.Parent=car; weld(chassis,seat)
- -- Real enter interaction: approach the driver's side and use the prompt.
- -- VehicleSeat supplies Roblox's native keyboard, controller and touch driving input.
- local enterPrompt=prompt(chassis,"Enter vehicle","Personal car",0.25)
- enterPrompt.MaxActivationDistance=11
- enterPrompt.Triggered:Connect(function(player)
-  if player~=p or not car.Parent or not seat.Parent or seat.Occupant then return end
-  local character=player.Character
-  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
-  local playerRoot=character and character:FindFirstChild("HumanoidRootPart")
-  if not humanoid or humanoid.Health<=0 or not playerRoot or (playerRoot.Position-chassis.Position).Magnitude>13 then return end
-  seat:Sit(humanoid)
-  tell(player,"Driving: use WASD / controller or the mobile vehicle controls. Jump to exit.")
- end)
- local bv=Instance.new("BodyVelocity"); bv.MaxForce=Vector3.new(150000,0,150000); bv.P=23000; bv.Parent=chassis
- local bav=Instance.new("BodyAngularVelocity"); bav.MaxTorque=Vector3.new(0,90000,0); bav.P=20000; bav.Parent=chassis
- pcall(function() chassis:SetNetworkOwner(p) end)
- vehicles[p]=car
- task.spawn(function() while car.Parent and p.Parent do
-  local occupant=seat.Occupant
-  local throttle=occupant and seat.ThrottleFloat or 0
-  local steer=occupant and seat.SteerFloat or 0
-  bv.Velocity=chassis.CFrame.LookVector*(throttle*58)+Vector3.new(0,chassis.AssemblyLinearVelocity.Y,0)
-  bav.AngularVelocity=Vector3.new(0,-steer*(math.abs(throttle)>0.05 and 1.4 or 0.55),0)
-  enterPrompt.Enabled=occupant==nil
-  task.wait(0.05)
- end end)
- tell(p,"Your personal car is ready. Approach it and use ENTER VEHICLE; jump to exit.")
+-- MTS_VEHICLE_FLEET_1_3: six original, enterable vehicle classes.
+local vehicleCatalog={
+ compact={Name="Metro Compact",Price=0,Speed=58,Turn=1.4,W=7,H=1.5,L=13,Color=Color3.fromRGB(42,105,152),Style="car"},
+ sport={Name="Vortex Sport",Price=5200,Speed=82,Turn=1.65,W=7,H=1.25,L=13,Color=Color3.fromRGB(180,54,48),Style="sport"},
+ suv={Name="Summit SUV",Price=7200,Speed=56,Turn=1.12,W=8,H=1.85,L=14,Color=Color3.fromRGB(73,111,78),Style="suv"},
+ van={Name="Transit Van",Price=6400,Speed=49,Turn=0.95,W=8,H=2,L=15,Color=Color3.fromRGB(205,205,190),Style="van"},
+ pickup={Name="Ridge Pickup",Price=5900,Speed=62,Turn=1.18,W=8,H=1.55,L=14,Color=Color3.fromRGB(166,112,62),Style="pickup"},
+ bike={Name="Pulse Motorcycle",Price=3600,Speed=76,Turn=1.8,W=3.2,H=1,L=7,Color=Color3.fromRGB(225,174,61),Style="bike"}
+}
+local function weld(root,other)
+ local w=Instance.new("WeldConstraint"); w.Part0=root; w.Part1=other; w.Parent=root
 end
-garagePrompt.Triggered:Connect(spawnCar)
+local function vehiclePart(car,root,name,size,offset,color,mat,trans)
+ local q=part(car,name,size,root.CFrame*offset,color,mat,false,false); if trans then q.Transparency=trans end; weld(root,q); return q
+end
+local function spawnCar(p,key)
+ key=key or "compact"; local spec=vehicleCatalog[key]; local d=profiles[p]
+ local ch=p.Character; local root=ch and ch:FindFirstChild("HumanoidRootPart")
+ if not spec or not d or not root then return end
+ if d.Vehicles[key]~=true then tell(p,"Vehicle locked. Purchase it from the garage."); return end
+ if vehicles[p] and vehicles[p].Parent then vehicles[p]:Destroy() end
+ local car=Instance.new("Model"); car.Name="MTS_"..key.."_"..p.UserId; car.Parent=world
+ car:SetAttribute("OwnerUserId",p.UserId); car:SetAttribute("VehicleKey",key)
+ local chassis=part(car,"Chassis",Vector3.new(spec.W,spec.H,spec.L),root.CFrame*CFrame.new(14,2,-23),spec.Color,Enum.Material.Metal,false,true)
+ car.PrimaryPart=chassis; chassis.CustomPhysicalProperties=PhysicalProperties.new(1.3,0.45,0.08,1,1)
+ if spec.Style=="bike" then
+  vehiclePart(car,chassis,"FuelTank",Vector3.new(2.2,1.1,2.7),CFrame.new(0,0.9,-0.3),spec.Color,Enum.Material.Metal)
+  vehiclePart(car,chassis,"FrontFork",Vector3.new(0.22,2.7,0.22),CFrame.new(0,0.15,-2.55),Color3.fromRGB(168,177,184),Enum.Material.Metal)
+  vehiclePart(car,chassis,"Handlebar",Vector3.new(3.1,0.22,0.22),CFrame.new(0,1.25,-2.15),Color3.fromRGB(35,40,45),Enum.Material.Metal)
+  vehiclePart(car,chassis,"BikeSeat",Vector3.new(1.55,0.55,2.3),CFrame.new(0,1.15,1.15),Color3.fromRGB(27,29,33),Enum.Material.Leather)
+ else
+  local cabH=spec.Style=="van" and 3.4 or (spec.Style=="suv" and 2.7 or 2.05)
+  local cabL=spec.Style=="van" and 9.5 or (spec.Style=="suv" and 7.4 or 5.9)
+  local cab=vehiclePart(car,chassis,"Cabin",Vector3.new(spec.W-1.25,cabH,cabL),CFrame.new(0,spec.H/2+cabH/2-0.12,spec.Style=="pickup" and -0.35 or -0.25),Color3.fromRGB(38,53,67),Enum.Material.Glass,0.25)
+  cab.Reflectance=0.08
+  vehiclePart(car,chassis,"Hood",Vector3.new(spec.W-1.4,0.52,3.1),CFrame.new(0,spec.H/2+0.15,-spec.L/2+1.75),spec.Color,Enum.Material.Metal)
+  vehiclePart(car,chassis,"FrontBumper",Vector3.new(spec.W+0.2,0.55,0.5),CFrame.new(0,-0.18,-spec.L/2-0.16),Color3.fromRGB(45,50,55),Enum.Material.Metal)
+  vehiclePart(car,chassis,"RearBumper",Vector3.new(spec.W+0.2,0.55,0.5),CFrame.new(0,-0.18,spec.L/2+0.16),Color3.fromRGB(45,50,55),Enum.Material.Metal)
+  if spec.Style=="pickup" then
+   vehiclePart(car,chassis,"CargoBed",Vector3.new(spec.W-1.6,0.55,4.1),CFrame.new(0,spec.H/2+0.38,spec.L/2-2.6),Color3.fromRGB(65,70,74),Enum.Material.Metal)
+   for _,x in ipairs({-spec.W/2+0.55,spec.W/2-0.55}) do vehiclePart(car,chassis,"BedRail",Vector3.new(0.28,0.8,4.3),CFrame.new(x,spec.H/2+0.72,spec.L/2-2.6),spec.Color,Enum.Material.Metal) end
+  end
+ end
+ local wheels=spec.Style=="bike" and {{0,-0.18,-2.55},{0,-0.18,2.55}} or {{-spec.W/2+0.2,-0.3,-spec.L/2+2.5},{spec.W/2-0.2,-0.3,-spec.L/2+2.5},{-spec.W/2+0.2,-0.3,spec.L/2-2.5},{spec.W/2-0.2,-0.3,spec.L/2-2.5}}
+ for _,v in ipairs(wheels) do
+  local size=spec.Style=="bike" and 2.3 or 2.35
+  local wheel=vehiclePart(car,chassis,"Wheel",Vector3.new(1.1,size,size),CFrame.new(v[1],v[2],v[3])*CFrame.Angles(0,0,math.rad(90)),Color3.fromRGB(21,23,26),Enum.Material.Rubber); wheel.Shape=Enum.PartType.Cylinder
+ end
+ for _,side in ipairs({-1,1}) do
+  local head=vehiclePart(car,chassis,"Headlight",Vector3.new(0.8,0.45,0.25),CFrame.new(side*(spec.W/2-1.2),0.25,-spec.L/2),Color3.fromRGB(255,241,190),Enum.Material.Neon)
+  local spot=Instance.new("SpotLight"); spot.Face=Enum.NormalId.Front; spot.Range=42; spot.Angle=70; spot.Brightness=1.6; spot.Parent=head
+  vehiclePart(car,chassis,"TailLight",Vector3.new(0.75,0.42,0.22),CFrame.new(side*(spec.W/2-1.1),0.2,spec.L/2),Color3.fromRGB(220,48,42),Enum.Material.Neon)
+ end
+ local seat=Instance.new("VehicleSeat"); seat.Name="DriverSeat"; seat.Size=spec.Style=="bike" and Vector3.new(1.6,0.8,1.6) or Vector3.new(2.8,1,2.8)
+ seat.CFrame=chassis.CFrame*CFrame.new(0,spec.Style=="bike" and 1.35 or spec.H/2+1.15,0.65)
+ seat.Anchored=false; seat.MaxSpeed=spec.Speed; seat.Torque=8000; seat.TurnSpeed=2; seat.Parent=car; weld(chassis,seat)
+ local enter=prompt(chassis,"Enter vehicle",spec.Name,0.25); enter.MaxActivationDistance=11
+ enter.Triggered:Connect(function(player)
+  if player~=p or not car.Parent or not seat.Parent or seat.Occupant then return end
+  local character=player.Character; local hum=character and character:FindFirstChildOfClass("Humanoid"); local hrp=character and character:FindFirstChild("HumanoidRootPart")
+  if not hum or hum.Health<=0 or not hrp or (hrp.Position-chassis.Position).Magnitude>13 then return end
+  seat:Sit(hum); tell(player,"Driving "..spec.Name..". Use WASD / controller / mobile driving controls; jump to exit.")
+ end)
+ local bv=Instance.new("BodyVelocity"); bv.MaxForce=Vector3.new(180000,0,180000); bv.P=26000; bv.Parent=chassis
+ local bav=Instance.new("BodyAngularVelocity"); bav.MaxTorque=Vector3.new(0,110000,0); bav.P=22000; bav.Parent=chassis
+ pcall(function() chassis:SetNetworkOwner(p) end); vehicles[p]=car
+ task.spawn(function()
+  while car.Parent and p.Parent do
+   local occupant=seat.Occupant; local throttle=occupant and seat.ThrottleFloat or 0; local steer=occupant and seat.SteerFloat or 0
+   bv.Velocity=chassis.CFrame.LookVector*(throttle*spec.Speed)+Vector3.new(0,chassis.AssemblyLinearVelocity.Y,0)
+   bav.AngularVelocity=Vector3.new(0,-steer*(math.abs(throttle)>0.05 and spec.Turn or spec.Turn*0.42),0)
+   enter.Enabled=occupant==nil; task.wait(0.045)
+  end
+ end)
+ tell(p,spec.Name.." delivered. Approach it and use ENTER VEHICLE; jump to exit.")
+end
+local function spawnGarageCar(p) spawnCar(p,"compact") end
+garagePrompt.Triggered:Connect(spawnGarageCar)
 
 local traffic={}
 for i=1,8 do
@@ -426,18 +463,19 @@ for _,d in ipairs(districts) do for n=1,2 do npcIndex+=1; resident(d.center+Vect
 
 local function publish(p,d)
  p:SetAttribute("MTS_Cash",d.Cash); p:SetAttribute("MTS_Level",d.Level); p:SetAttribute("MTS_Stamina",d.Stamina); p:SetAttribute("MTS_Armor",d.Armor); p:SetAttribute("MTS_Health",d.Health)
+ for key in pairs(vehicleCatalog) do p:SetAttribute("MTS_VehicleOwned_"..key,d.Vehicles and d.Vehicles[key]==true or false) end
  local ls=p:FindFirstChild("leaderstats"); if ls then ls.Cash.Value=d.Cash; ls.Level.Value=d.Level end
 end
 local function save(p)
  local d=profiles[p]; if not d then return end
  if not STORE then return end
- local ok,err=pcall(function() STORE:UpdateAsync("u_"..p.UserId,function() return {Cash=d.Cash,Level=d.Level,Owned=d.Owned,Tokens=d.Tokens} end) end)
+ local ok,err=pcall(function() STORE:UpdateAsync("u_"..p.UserId,function() return {Cash=d.Cash,Level=d.Level,Owned=d.Owned,Tokens=d.Tokens,Vehicles=d.Vehicles} end) end)
  if not ok then warn("[MTS] Data save issue: "..tostring(err)) end
 end
 local function setup(p)
- local d={Cash=STARTING_CASH,Level=1,Stamina=100,Armor=100,Health=100,Owned={},Tokens={}}
+ local d={Cash=STARTING_CASH,Level=1,Stamina=100,Armor=100,Health=100,Owned={},Tokens={},Vehicles={compact=true}}
  local ok,data=pcall(function() if not STORE then return nil end; return STORE:GetAsync("u_"..p.UserId) end)
- if ok and type(data)=="table" then d.Cash=math.max(0,tonumber(data.Cash) or STARTING_CASH); d.Level=math.max(1,tonumber(data.Level) or 1); if type(data.Owned)=="table" then d.Owned=data.Owned end; if type(data.Tokens)=="table" then d.Tokens=data.Tokens end end
+ if ok and type(data)=="table" then d.Cash=math.max(0,tonumber(data.Cash) or STARTING_CASH); d.Level=math.max(1,tonumber(data.Level) or 1); if type(data.Owned)=="table" then d.Owned=data.Owned end; if type(data.Tokens)=="table" then d.Tokens=data.Tokens end; if type(data.Vehicles)=="table" then d.Vehicles=data.Vehicles end; d.Vehicles.compact=true end
  profiles[p]=d
  local ls=Instance.new("Folder"); ls.Name="leaderstats"; ls.Parent=p
  local cash=Instance.new("IntValue"); cash.Name="Cash"; cash.Value=d.Cash; cash.Parent=ls
@@ -519,6 +557,25 @@ action.OnServerEvent:Connect(function(p,kind,value)
  elseif kind=="LeaveCrew" then leaveCrew(p); tell(p,"You left the crew.")
  elseif kind=="WorldPing" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root then local marker=part(world,"CrewPing",Vector3.new(2,2,2),CFrame.new(root.Position+Vector3.new(0,4,0)),Color3.fromRGB(75,196,245),Enum.Material.Neon,true,false); marker.Shape=Enum.PartType.Ball; Debris:AddItem(marker,6) end
  elseif kind=="Map" then local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if root then local best,name=math.huge,"Central City"; for _,d0 in ipairs(districts) do local dist=(root.Position-d0.center).Magnitude; if dist<best then best,name=dist,d0.name end end; p:SetAttribute("MTS_District",name); tell(p,"Current district: "..name) end
+ elseif kind=="Waypoint" then
+  local destinations={DOWNTOWN=Vector3.new(-210,0,-210),RESIDENTIAL=Vector3.new(210,0,-210),LUXURY=Vector3.new(-210,0,210),INDUSTRIAL=Vector3.new(210,0,210)}
+  local target=destinations[tostring(value or "")]
+  if target then
+   local marker=part(world,"GPSWaypoint_"..p.UserId,Vector3.new(4,4,4),CFrame.new(target+Vector3.new(0,9,0)),Color3.fromRGB(79,190,255),Enum.Material.Neon,true,false)
+   marker.Shape=Enum.PartType.Ball
+   local light=Instance.new("PointLight"); light.Color=marker.Color; light.Range=34; light.Brightness=2; light.Parent=marker
+   Debris:AddItem(marker,20); tell(p,"Waypoint marked: "..tostring(value)..". Follow the blue beacon.")
+  end
+ elseif kind=="Vehicle" then
+  local root=p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+  local key=type(value)=="string" and value or "compact"; local spec=vehicleCatalog[key]
+  if not spec then return end
+  if not root or (root.Position-garage.Position).Magnitude>50 then tell(p,"Visit the Public Garage kiosk to buy or spawn vehicles."); return end
+  if d.Vehicles[key]~=true then
+   if d.Cash<spec.Price then tell(p,"Not enough cash. "..spec.Name.." costs $"..spec.Price.."."); return end
+   d.Cash-=spec.Price; d.Vehicles[key]=true; publish(p,d); tell(p,spec.Name.." purchased and saved to your garage.")
+  end
+  spawnCar(p,key)
  end
 end)
 task.spawn(function() while true do task.wait(60); for p in pairs(profiles) do if p.Parent then save(p) end end end end)
@@ -605,14 +662,54 @@ button(crew,"CREATE",UDim2.fromOffset(88,38),UDim2.fromOffset(14,104),function()
 button(crew,"JOIN",UDim2.fromOffset(88,38),UDim2.fromOffset(116,104),function() local id=tonumber(userId.Text); if id and id>0 then action:FireServer("JoinCrew",id); crew.Visible=false else localNotice("Enter a numeric User ID.") end end)
 button(crew,"LEAVE",UDim2.fromOffset(88,38),UDim2.fromOffset(218,104),function() action:FireServer("LeaveCrew"); crew.Visible=false end)
 button(crew,"CLOSE",UDim2.new(1,-28,0,32),UDim2.fromOffset(14,160),function() crew.Visible=false end)
+-- MTS_GARAGE_UI_1_3: garage collection, working shop windows and district directory.
+local garagePanel=panel("VehicleGarage",UDim2.fromOffset(344,402),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); garagePanel.Visible=false
+label(garagePanel,"MY VEHICLE GARAGE",UDim2.new(1,-52,0,28),UDim2.fromOffset(14,10),16,Color3.fromRGB(246,238,220))
+label(garagePanel,"Buy once; owned vehicles stay in your collection.",UDim2.new(1,-26,0,18),UDim2.fromOffset(14,38),10,Color3.fromRGB(153,181,196))
+button(garagePanel,"×",UDim2.fromOffset(30,28),UDim2.new(1,-42,0,8),function() garagePanel.Visible=false end)
+local vehicleRows={}
+local vehicleOptions={{key="compact",name="METRO COMPACT",price=0},{key="sport",name="VORTEX SPORT",price=5200},{key="suv",name="SUMMIT SUV",price=7200},{key="van",name="TRANSIT VAN",price=6400},{key="pickup",name="RIDGE PICKUP",price=5900},{key="bike",name="PULSE MOTORCYCLE",price=3600}}
+for i,item in ipairs(vehicleOptions) do vehicleRows[item.key]=button(garagePanel,"",UDim2.fromOffset(314,43),UDim2.fromOffset(15,68+(i-1)*49),function() action:FireServer("Vehicle",item.key) end) end
+local function refreshGarage()
+ for _,item in ipairs(vehicleOptions) do
+  local owned=player:GetAttribute("MTS_VehicleOwned_"..item.key)==true
+  if vehicleRows[item.key] then vehicleRows[item.key].Text=item.name.."  •  "..(owned and "OWNED / SPAWN" or ("BUY  $"..tostring(item.price))) end
+ end
+end
+for _,item in ipairs(vehicleOptions) do player:GetAttributeChangedSignal("MTS_VehicleOwned_"..item.key):Connect(refreshGarage) end
+refreshGarage()
+local stylePanel=panel("StyleStudio",UDim2.fromOffset(320,190),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); stylePanel.Visible=false
+label(stylePanel,"STYLE STUDIO",UDim2.new(1,-50,0,28),UDim2.fromOffset(14,12),16,Color3.fromRGB(246,238,220))
+label(stylePanel,"Cycle through original outfit colour presets.",UDim2.new(1,-26,0,34),UDim2.fromOffset(14,46),10,Color3.fromRGB(155,181,196))
+button(stylePanel,"NEXT OUTFIT PRESET",UDim2.new(1,-28,0,40),UDim2.fromOffset(14,94),function() action:FireServer("Outfit") end)
+button(stylePanel,"CLOSE",UDim2.new(1,-28,0,30),UDim2.fromOffset(14,146),function() stylePanel.Visible=false end)
+local cafePanel=panel("CafeOffer",UDim2.fromOffset(320,190),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); cafePanel.Visible=false
+label(cafePanel,"CITY CAFE",UDim2.new(1,-26,0,28),UDim2.fromOffset(14,12),16,Color3.fromRGB(246,238,220))
+label(cafePanel,"A snack restores stamina and a little health. $50",UDim2.new(1,-26,0,38),UDim2.fromOffset(14,48),10,Color3.fromRGB(155,181,196))
+button(cafePanel,"BUY SNACK  •  $50",UDim2.new(1,-28,0,40),UDim2.fromOffset(14,96),function() action:FireServer("Snack"); cafePanel.Visible=false end)
+button(cafePanel,"CLOSE",UDim2.new(1,-28,0,28),UDim2.fromOffset(14,148),function() cafePanel.Visible=false end)
+local mapPanel=panel("CityDirectory",UDim2.fromOffset(332,340),UDim2.new(0.5,0,0.5,0),Vector2.new(0.5,0.5)); mapPanel.Visible=false
+label(mapPanel,"CITY DIRECTORY",UDim2.new(1,-50,0,28),UDim2.fromOffset(14,10),16,Color3.fromRGB(246,238,220))
+label(mapPanel,"Select a district to place a temporary GPS beacon.",UDim2.new(1,-26,0,30),UDim2.fromOffset(14,39),10,Color3.fromRGB(155,181,196))
+button(mapPanel,"×",UDim2.fromOffset(30,28),UDim2.new(1,-42,0,8),function() mapPanel.Visible=false end)
+local districtOptions={{"DOWNTOWN","DOWNTOWN"},{"RESIDENTIAL","RESIDENTIAL"},{"LUXURY","LUXURY HEIGHTS"},{"INDUSTRIAL","INDUSTRIAL PARK"}}
+for i,item in ipairs(districtOptions) do button(mapPanel,item[2],UDim2.new(1,-28,0,46),UDim2.fromOffset(14,80+(i-1)*54),function() action:FireServer("Waypoint",item[1]); mapPanel.Visible=false end) end
+button(mapPanel,"CLOSE",UDim2.new(1,-28,0,30),UDim2.fromOffset(14,302),function() mapPanel.Visible=false end)
+action.OnClientEvent:Connect(function(kind)
+ if kind=="AutoOffer" then garagePanel.Visible=true; stylePanel.Visible=false; cafePanel.Visible=false; mapPanel.Visible=false
+ elseif kind=="OpenStyle" then stylePanel.Visible=true; garagePanel.Visible=false; cafePanel.Visible=false; mapPanel.Visible=false
+ elseif kind=="CafeOffer" then cafePanel.Visible=true; garagePanel.Visible=false; stylePanel.Visible=false; mapPanel.Visible=false
+ elseif kind=="MapOffer" then mapPanel.Visible=true; garagePanel.Visible=false; stylePanel.Visible=false; cafePanel.Visible=false end
+end)
+
 local apps={
- {"CITY MAP","Find your district",function() action:FireServer("Map") end},
+ {"CITY MAP","District directory & GPS",function() mapPanel.Visible=true; phone.Visible=false; phoneOpen=false end},
  {"JACK STORY","Start Chapter 1",function() action:FireServer("StartStory"); phone.Visible=false; phoneOpen=false end},
  {"CITY JOBS","Start courier route",function() action:FireServer("StartJob") end},
  {"CITY RACE","4-gate time trial",function() action:FireServer("RaceInfo"); phone.Visible=false; phoneOpen=false; localNotice("Find an orange City Circuit gate to begin.") end},
- {"GARAGE","Request your car",function() action:FireServer("SpawnCar") end},
- {"STYLE STUDIO","Change outfit",function() action:FireServer("Outfit") end},
- {"CITY CAFE","Snack • $50",function() action:FireServer("Snack") end},
+ {"GARAGE","Vehicle collection & showroom",function() garagePanel.Visible=true; phone.Visible=false; phoneOpen=false; refreshGarage() end},
+ {"STYLE STUDIO","Change outfit",function() stylePanel.Visible=true; phone.Visible=false; phoneOpen=false end},
+ {"CITY CAFE","Snack • $50",function() cafePanel.Visible=true; phone.Visible=false; phoneOpen=false end},
  {"CREW","Create / join / leave",function() crew.Visible=true end},
  {"CAMERA","First / third person",function() firstPerson=not firstPerson; setCamera() end},
  {"CITY PING","Mark your location",function() action:FireServer("WorldPing") end}
@@ -669,7 +766,7 @@ local function refresh()
 end
 for _,a in ipairs({"MTS_Cash","MTS_Level","MTS_Stamina","MTS_Armor","MTS_Health","MTS_JobText","MTS_StoryText","MTS_StoryActive","MTS_RaceText","MTS_District","MTS_CrewName"}) do player:GetAttributeChangedSignal(a):Connect(refresh) end
 task.spawn(function() while gui.Parent do refresh(); task.wait(0.25) end end)
-UserInputService.InputBegan:Connect(function(input,processed)
+UIS.InputBegan:Connect(function(input,processed)
  if processed then return end
  local k=input.KeyCode
  if k==Enum.KeyCode.LeftShift or k==Enum.KeyCode.RightShift then sprint(true)
@@ -681,7 +778,7 @@ UserInputService.InputBegan:Connect(function(input,processed)
  elseif k==Enum.KeyCode.J then action:FireServer("StartJob")
  elseif k==Enum.KeyCode.E or k==Enum.KeyCode.ButtonX then action:FireServer("SpawnCar") end
 end)
-UserInputService.InputEnded:Connect(function(input) if input.KeyCode==Enum.KeyCode.LeftShift or input.KeyCode==Enum.KeyCode.RightShift then sprint(false) end end)
+UIS.InputEnded:Connect(function(input) if input.KeyCode==Enum.KeyCode.LeftShift or input.KeyCode==Enum.KeyCode.RightShift then sprint(false) end end)
 print("[MTS] City phone, HUD and cross-platform controls ready.")
 ]]></ProtectedString></Properties></Item></Item></Item>
 </roblox>
