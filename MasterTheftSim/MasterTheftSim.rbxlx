@@ -352,17 +352,33 @@ local function spawnCar(p)
   local wh=part(car,"Wheel",Vector3.new(1.2,2.2,2.2),chassis.CFrame*CFrame.new(side*3.2,-0.25,z)*CFrame.Angles(0,0,math.rad(90)),Color3.fromRGB(22,23,25),Enum.Material.Rubber,false,false); wh.Shape=Enum.PartType.Cylinder; weld(chassis,wh)
  end end
  local seat=Instance.new("VehicleSeat"); seat.Name="DriverSeat"; seat.Size=Vector3.new(2.8,1,2.8); seat.CFrame=chassis.CFrame*CFrame.new(0,1.35,0.7); seat.Anchored=false; seat.Parent=car; weld(chassis,seat)
+ -- Real enter interaction: approach the driver's side and use the prompt.
+ -- VehicleSeat supplies Roblox's native keyboard, controller and touch driving input.
+ local enterPrompt=prompt(chassis,"Enter vehicle","Personal car",0.25)
+ enterPrompt.MaxActivationDistance=11
+ enterPrompt.Triggered:Connect(function(player)
+  if player~=p or not car.Parent or not seat.Parent or seat.Occupant then return end
+  local character=player.Character
+  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+  local playerRoot=character and character:FindFirstChild("HumanoidRootPart")
+  if not humanoid or humanoid.Health<=0 or not playerRoot or (playerRoot.Position-chassis.Position).Magnitude>13 then return end
+  seat:Sit(humanoid)
+  tell(player,"Driving: use WASD / controller or the mobile vehicle controls. Jump to exit.")
+ end)
  local bv=Instance.new("BodyVelocity"); bv.MaxForce=Vector3.new(150000,0,150000); bv.P=23000; bv.Parent=chassis
  local bav=Instance.new("BodyAngularVelocity"); bav.MaxTorque=Vector3.new(0,90000,0); bav.P=20000; bav.Parent=chassis
  pcall(function() chassis:SetNetworkOwner(p) end)
  vehicles[p]=car
  task.spawn(function() while car.Parent and p.Parent do
-  local occupant=seat.Occupant; local throttle=occupant and seat.ThrottleFloat or 0; local steer=occupant and seat.SteerFloat or 0
+  local occupant=seat.Occupant
+  local throttle=occupant and seat.ThrottleFloat or 0
+  local steer=occupant and seat.SteerFloat or 0
   bv.Velocity=chassis.CFrame.LookVector*(throttle*58)+Vector3.new(0,chassis.AssemblyLinearVelocity.Y,0)
-  bav.AngularVelocity=Vector3.new(0,-steer*(math.abs(throttle)>0.05 and 1.4 or 0.55),0); task.wait(0.05)
+  bav.AngularVelocity=Vector3.new(0,-steer*(math.abs(throttle)>0.05 and 1.4 or 0.55),0)
+  enterPrompt.Enabled=occupant==nil
+  task.wait(0.05)
  end end)
- local hum=char:FindFirstChildOfClass("Humanoid"); if hum then task.delay(0.35,function() if seat.Parent then seat:Sit(hum) end end) end
- tell(p,"Your personal car is ready.")
+ tell(p,"Your personal car is ready. Approach it and use ENTER VEHICLE; jump to exit.")
 end
 garagePrompt.Triggered:Connect(spawnCar)
 
